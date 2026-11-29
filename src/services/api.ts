@@ -1,7 +1,7 @@
 
-// Use VITE_API_BASE_URL when provided.
-// In local dev, keep 5173 on the Vite proxy path, but let other ports call the
-// backend directly so they do not depend on the same dev-server proxy config.
+// Sử dụng VITE_API_BASE_URL khi được cung cấp.
+// Trong môi trường dev, giữ 5173 trên đường dẫn proxy Vite, nhưng để các cổng khác gọi trực tiếp
+// backend để không phụ thuộc vào cấu hình proxy của dev-server.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? (
   import.meta.env.DEV && window.location.port === '5173'
     ? ''
@@ -36,7 +36,7 @@ export const apiRequest = async <T>(path: string, options: RequestOptions = {}):
       const session = JSON.parse(rawSession);
       accessToken = session.accessToken;
     } catch (e) {
-      console.error('Failed to parse auth session', e);
+      console.error('Không thể phân tích phiên đăng nhập', e);
     }
   }
 
@@ -63,11 +63,10 @@ export const apiRequest = async <T>(path: string, options: RequestOptions = {}):
     const message =
       typeof data === 'object' && data !== null && 'message' in data
         ? String((data as { message: unknown }).message)
-        : `Something went wrong`;
+        : `Đã xảy ra lỗi`;
 
     throw new ApiError(message, response.status, data);
   }
 
   return data as T;
 };
-

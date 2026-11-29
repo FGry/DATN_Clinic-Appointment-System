@@ -36,7 +36,7 @@ export const AdminPatientsPage: React.FC = () => {
       setPatients(data);
     } catch (error) {
       console.error(error);
-      showToast('Failed to load patients!', 'error');
+      showToast('Tải danh sách bệnh nhân thất bại!', 'error');
     } finally {
       setLoading(false);
     }
@@ -62,10 +62,10 @@ export const AdminPatientsPage: React.FC = () => {
     try {
       await patientApi.deleteByUsername(deletingUsername);
       await loadPatients();
-      showToast('Patient deleted successfully!', 'success');
+      showToast('Xóa bệnh nhân thành công!', 'success');
     } catch (error) {
       console.error(error);
-      showToast('Failed to delete patient!', 'error');
+      showToast('Xóa bệnh nhân thất bại!', 'error');
     } finally {
       setDeletingUsername(null);
     }
@@ -73,7 +73,7 @@ export const AdminPatientsPage: React.FC = () => {
 
   const handleSave = async () => {
     if (!formData.fullName || !formData.email || !formData.phone || !formData.address) {
-      showToast('Please fill in all fields!', 'error');
+      showToast('Vui lòng điền đầy đủ các trường!', 'error');
       return;
     }
     try {
@@ -86,14 +86,14 @@ export const AdminPatientsPage: React.FC = () => {
           address: formData.address,
         };
         await patientApi.update(editingId, updateData);
-        showToast('Patient updated successfully!', 'success');
+        showToast('Cập nhật bệnh nhân thành công!', 'success');
       }
       setShowModal(false);
       await loadPatients();
     } catch (error: any) {
       console.error(error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to save patient!';
-      showToast(errorMessage !== 'Something went wrong' ? errorMessage : 'Failed to save patient!', 'error');
+      const errorMessage = error instanceof Error ? error.message : 'Lưu thông tin bệnh nhân thất bại!';
+      showToast(errorMessage !== 'Something went wrong' ? errorMessage : 'Lưu thông tin bệnh nhân thất bại!', 'error');
     }
   };
 
@@ -119,18 +119,18 @@ export const AdminPatientsPage: React.FC = () => {
   return (
     <AdminLayout>
       <div className="mx-auto font-manrope" style={{ maxWidth: '1400px', minHeight: '85vh' }}>
-        {/* Page Header Actions */}
+        {/* Tiêu đề trang */}
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
           <div>
-            <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Manage Patients</h2>
-            <p className="text-muted mb-0">Oversee patient records, contact information, and medical histories.</p>
+            <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Quản lý Bệnh nhân</h2>
+            <p className="text-muted mb-0">Quản lý hồ sơ bệnh nhân, thông tin liên hệ và lịch sử y tế.</p>
           </div>
           {/* <button className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={handleAddNew}>
-            <i className="bi bi-plus-lg fs-5"></i> Add New Patient
+            <i className="bi bi-plus-lg fs-5"></i> Thêm Bệnh nhân mới
           </button> */}
         </div>
 
-        {/* Bento Stats */}
+        {/* Thống kê */}
         {/* <div className="row g-4 mb-4">
           <div className="col-md-6">
             <div className="card border-0 shadow-sm rounded-4 p-4 d-flex flex-row align-items-center gap-4 h-100 bg-white border-start border-4" style={{ borderColor: '#001835' }}>
@@ -138,7 +138,7 @@ export const AdminPatientsPage: React.FC = () => {
                 <i className="bi bi-people-fill fs-3" style={{ color: '#001835' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Total Patients</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Tổng Bệnh nhân</p>
                 <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{patients.length}</h2>
               </div>
             </div>
@@ -149,24 +149,24 @@ export const AdminPatientsPage: React.FC = () => {
                 <i className="bi bi-shield-check-fill fs-3" style={{ color: '#006a6a' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Verified Accounts</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Tài khoản đã xác thực</p>
                 <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{patients.length}</h2>
               </div>
             </div>
           </div>
         </div> */}
 
-        {/* Patient Table Card */}
+        {/* Bảng Bệnh nhân */}
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
           <div className="card-header bg-white border-bottom p-4">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-              <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Patient Directory</h5>
+              <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Danh sách Bệnh nhân</h5>
               <div className="input-group" style={{ maxWidth: '300px' }}>
                 <span className="input-group-text bg-light border-0"><i className="bi bi-search text-muted"></i></span>
                 <input
                   type="text"
                   className="form-control bg-light border-0 py-2"
-                  placeholder="Search by name, email..."
+                  placeholder="Tìm theo tên, email..."
                   value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 />
@@ -178,18 +178,18 @@ export const AdminPatientsPage: React.FC = () => {
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr className="text-uppercase text-muted fw-bold" style={{ fontSize: '12px' }}>
-                  <th className="py-3 px-4">Patient Name</th>
-                  <th className="py-3 px-4">Username</th>
-                  <th className="py-3 px-4">Contact Info</th>
-                  <th className="py-3 px-4">Address</th>
-                  <th className="py-3 px-4 text-end">Actions</th>
+                  <th className="py-3 px-4">Tên Bệnh nhân</th>
+                  <th className="py-3 px-4">Tên đăng nhập</th>
+                  <th className="py-3 px-4">Thông tin liên hệ</th>
+                  <th className="py-3 px-4">Địa chỉ</th>
+                  <th className="py-3 px-4 text-end">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
                 {loading ? (
                   <tr><td colSpan={5} className="text-center py-5"><div className="spinner-border text-primary" role="status"></div></td></tr>
                 ) : currentPatients.length === 0 ? (
-                  <tr><td colSpan={5} className="text-center py-5 text-muted">No patients found.</td></tr>
+                  <tr><td colSpan={5} className="text-center py-5 text-muted">Không tìm thấy bệnh nhân.</td></tr>
                 ) : (
                   currentPatients.map((patient) => (
                     <tr key={patient.id}>
@@ -211,8 +211,8 @@ export const AdminPatientsPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-muted small">{patient.address}</td>
                       <td className="px-4 py-3 text-end">
-                        <button className="btn btn-link text-primary p-0 me-3" onClick={() => handleEdit(patient)} title="Edit"><i className="bi bi-pencil-square fs-5"></i></button>
-                        <button className="btn btn-link text-danger p-0" onClick={() => handleDelete(patient.username)} title="Delete"><i className="bi bi-trash fs-5"></i></button>
+                        <button className="btn btn-link text-primary p-0 me-3" onClick={() => handleEdit(patient)} title="Chỉnh sửa"><i className="bi bi-pencil-square fs-5"></i></button>
+                        <button className="btn btn-link text-danger p-0" onClick={() => handleDelete(patient.username)} title="Xóa"><i className="bi bi-trash fs-5"></i></button>
                       </td>
                     </tr>
                   ))
@@ -221,24 +221,24 @@ export const AdminPatientsPage: React.FC = () => {
             </table>
           </div>
 
-          {/* Pagination */}
+          {/* Phân trang */}
           {totalPages > 1 && (
             <div className="card-footer bg-white border-top p-4 d-flex justify-content-between align-items-center">
-              <span className="text-muted small">Showing {currentPatients.length} of {filteredPatients.length} patients</span>
+              <span className="text-muted small">Hiển thị {currentPatients.length} / {filteredPatients.length} bệnh nhân</span>
               <div className="d-flex gap-2">
-                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>Prev</button>
+                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>Trước</button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                   <button key={page} className={`btn btn-sm px-3 rounded-3 ${page === currentPage ? 'text-white' : 'btn-outline-light border text-dark'}`} style={{ backgroundColor: page === currentPage ? '#001835' : 'transparent' }} onClick={() => setCurrentPage(page)}>
                     {page}
                   </button>
                 ))}
-                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages}>Next</button>
+                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages}>Tiếp</button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Add/Edit Modal */}
+        {/* Modal Thêm/Chỉnh sửa */}
         {showModal && (
           <>
             <div className="modal-backdrop fade show" style={{ backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0,24,53,0.5)' }}></div>
@@ -247,30 +247,30 @@ export const AdminPatientsPage: React.FC = () => {
                 <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                   <div className="modal-header bg-white py-4 px-4 border-bottom">
                     <h5 className="modal-title fw-bold font-manrope" style={{ color: '#001835' }}>
-                      {editingId ? 'Edit Patient' : 'Register New Patient'}
+                      {editingId ? 'Chỉnh sửa Bệnh nhân' : 'Đăng ký Bệnh nhân mới'}
                     </h5>
                     <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
                   </div>
                   <div className="modal-body p-4 p-md-5">
                     <form className="row g-3">
                       <div className="col-12">
-                        <InputField id="fullName" label="Full Name" type="text" icon="person" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="Enter full name" />
+                        <InputField id="fullName" label="Họ tên" type="text" icon="person" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} placeholder="Nhập họ tên" />
                       </div>
                       <div className="col-12">
-                        <InputField id="email" label="Email Address" type="email" icon="envelope" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="Enter email address" />
+                        <InputField id="email" label="Địa chỉ Email" type="email" icon="envelope" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="Nhập địa chỉ email" />
                       </div>
                       <div className="col-12">
-                        <InputField id="phone" label="Phone Number" type="tel" icon="telephone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} placeholder="Enter phone number" />
+                        <InputField id="phone" label="Số điện thoại" type="tel" icon="telephone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} placeholder="Nhập số điện thoại" />
                       </div>
                       <div className="col-12">
-                        <InputField id="address" label="Home Address" type="text" icon="house" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} placeholder="Enter home address" />
+                        <InputField id="address" label="Địa chỉ nhà" type="text" icon="house" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} placeholder="Nhập địa chỉ nhà" />
                       </div>
                     </form>
                   </div>
                   <div className="modal-footer bg-light py-3 px-4 border-top-0">
-                    <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={() => setShowModal(false)}>Cancel</button>
+                    <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={() => setShowModal(false)}>Hủy</button>
                     <button type="button" className="btn fw-bold px-4 rounded-3 text-white shadow-sm" style={{ backgroundColor: '#006a6a' }} onClick={handleSave}>
-                      {editingId ? 'Update Patient' : 'Create Patient'}
+                      {editingId ? 'Cập nhật Bệnh nhân' : 'Tạo Bệnh nhân'}
                     </button>
                   </div>
                 </div>
@@ -279,7 +279,7 @@ export const AdminPatientsPage: React.FC = () => {
           </>
         )}
 
-        {/* Delete Modal */}
+        {/* Modal Xóa */}
         {deletingUsername && (
           <>
             <div className="modal-backdrop fade show" style={{ backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0,24,53,0.5)' }}></div>
@@ -290,11 +290,11 @@ export const AdminPatientsPage: React.FC = () => {
                     <div className="text-danger mb-3">
                       <i className="bi bi-exclamation-circle" style={{ fontSize: '3rem' }}></i>
                     </div>
-                    <h5 className="fw-bold mb-2 font-manrope" style={{ color: '#001835' }}>Delete Patient</h5>
-                    <p className="text-muted mb-4 small">Are you sure you want to delete this patient? This action cannot be undone.</p>
+                    <h5 className="fw-bold mb-2 font-manrope" style={{ color: '#001835' }}>Xóa Bệnh nhân</h5>
+                    <p className="text-muted mb-4 small">Bạn có chắc muốn xóa bệnh nhân này không? Hành động này không thể hoàn tác.</p>
                     <div className="d-flex justify-content-center gap-2">
-                      <button type="button" className="btn btn-light rounded-3 px-4 fw-medium" onClick={() => setDeletingUsername(null)}>Cancel</button>
-                      <button type="button" className="btn btn-danger rounded-3 px-4 fw-medium" onClick={confirmDelete}>Delete</button>
+                      <button type="button" className="btn btn-light rounded-3 px-4 fw-medium" onClick={() => setDeletingUsername(null)}>Hủy</button>
+                      <button type="button" className="btn btn-danger rounded-3 px-4 fw-medium" onClick={confirmDelete}>Xóa</button>
                     </div>
                   </div>
                 </div>

@@ -32,7 +32,7 @@ export const HomePage: React.FC = () => {
     return () => clearInterval(timer);
   }, [banners.length]);
 
-  // Fetch specialties from API
+  // Lấy danh sách chuyên khoa từ API
   useEffect(() => {
     const fetchSpecialties = async () => {
       setLoadingSpecialties(true);
@@ -42,11 +42,11 @@ export const HomePage: React.FC = () => {
         const data = specs || [];
         setSpecialties(data);
         setFilteredSpecialties(data);
-        console.log('Public specialties fetched:', data);
+        console.log('Danh sách chuyên khoa đã tải:', data);
       } catch (err) {
         setSpecialties([]);
         setFilteredSpecialties([]);
-        setErrorSpecialties('Failed to load specialties. Please try again.');
+        setErrorSpecialties('Không thể tải danh sách chuyên khoa. Vui lòng thử lại.');
       } finally {
         setLoadingSpecialties(false);
       }
@@ -54,14 +54,14 @@ export const HomePage: React.FC = () => {
     fetchSpecialties();
   }, []);
 
-  // Fetch doctors from API
+  // Lấy danh sách bác sĩ từ API
   useEffect(() => {
     const fetchDoctors = async () => {
       setLoadingDoctors(true);
       setErrorDoctors(null);
       try {
         const docs = await publicContentApi.getDoctors();
-        // Map AdminDoctor -> Doctor (minimal fields used in UI)
+        // Map AdminDoctor -> Doctor (chỉ các trường cần dùng trong UI)
         const mapped: Doctor[] = (docs || []).map((d: any) => ({
           id: String(d.id ?? d.doctorId ?? ''),
           name: d.fullName ?? '',
@@ -70,10 +70,10 @@ export const HomePage: React.FC = () => {
           imageUrl: d.avaUrl ?? d.imageUrl ?? 'https://placehold.co/400x400',
         }));
         setDoctors(mapped);
-        console.log('Public doctors fetched:', mapped);
+        console.log('Danh sách bác sĩ đã tải:', mapped);
       } catch (err) {
         setDoctors([]);
-        setErrorDoctors('Failed to load doctors. Please try again.');
+        setErrorDoctors('Không thể tải danh sách bác sĩ. Vui lòng thử lại.');
       } finally {
         setLoadingDoctors(false);
       }
@@ -81,7 +81,7 @@ export const HomePage: React.FC = () => {
     fetchDoctors();
   }, []);
 
-  // Handle specialty search
+  // Xử lý tìm kiếm chuyên khoa
   const handleSpecialtySearch = (value: string) => {
     setSearchSpecialty(value);
     if (value.trim() === '') {
@@ -99,7 +99,7 @@ export const HomePage: React.FC = () => {
     <div className="d-flex flex-column min-vh-100">
       <Header />
       <main style={{ paddingTop: '80px' }}> 
-        {/* Hero Section với Slider Banner */}
+        {/* Phần Hero với Slider Banner */}
         <section className="position-relative d-flex align-items-center bg-st-primary" style={{ minHeight: '600px', overflow: 'hidden' }}>
           
           {/* Vùng chứa các Banner */}
@@ -109,7 +109,7 @@ export const HomePage: React.FC = () => {
                 key={index}
                 className="position-absolute w-100 h-100 object-fit-cover" 
                 src={banner} 
-                alt={`Hero Background ${index + 1}`} 
+                alt={`Hình nền ${index + 1}`} 
                 style={{
                   opacity: currentBanner === index ? 0.35 : 0, // Giảm opacity để làm nổi bật chữ
                   transition: 'opacity 1.5s ease-in-out', // Hiệu ứng fade mượt mà
@@ -123,21 +123,21 @@ export const HomePage: React.FC = () => {
             <div className="row">
               <div className="col-lg-6">
                 <h1 className="display-4 fw-bold text-white mb-4">
-                  Precision Care for Your Family's Future.
+                  Chăm sóc chuyên sâu cho tương lai gia đình bạn.
                 </h1>
                 <p className="fs-5 text-white opacity-75 mb-5">
-                  Experience world-class healthcare with the region's leading specialists. From advanced diagnostics to personalized recovery plans, we prioritize your well-being.
+                  Trải nghiệm dịch vụ y tế đẳng cấp thế giới với đội ngũ chuyên gia hàng đầu khu vực. Từ chẩn đoán tiên tiến đến kế hoạch phục hồi cá nhân hóa, chúng tôi luôn đặt sức khỏe của bạn lên hàng đầu.
                 </p>
                 
-                {/* Search Card */}
+                {/* Thẻ tìm kiếm */}
                 <div className="card border-0 shadow-lg p-4 rounded-4 bg-white">
                   <div className="row g-3 align-items-end">
                     <div className="col-md-4">
-                      <label className="small fw-bold text-muted text-uppercase mb-2">Specialty</label>
+                      <label className="small fw-bold text-muted text-uppercase mb-2">Chuyên khoa</label>
                       <div className="position-relative">
                         <input 
                           className="form-control bg-light py-2" 
-                          placeholder="Search Specialty" 
+                          placeholder="Tìm chuyên khoa" 
                           type="text"
                           value={searchSpecialty}
                           onChange={(e) => handleSpecialtySearch(e.target.value)}
@@ -159,18 +159,18 @@ export const HomePage: React.FC = () => {
                       </div>
                     </div>
                     <div className="col-md-4">
-                      <label className="small fw-bold text-muted text-uppercase mb-2">Date</label>
+                      <label className="small fw-bold text-muted text-uppercase mb-2">Ngày</label>
                       <input className="form-control bg-light py-2" type="date"/>
                     </div>
                     <div className="col-md-4">
                       <button className="btn btn-st-secondary w-100 fw-semibold py-2 d-flex align-items-center justify-content-center gap-2">
-                        <i className="bi bi-search"></i> Find Care
+                        <i className="bi bi-search"></i> Tìm kiếm
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Optional: Chấm tròn (Dots) báo hiệu vị trí slide cho người dùng */}
+                {/* Chấm tròn (Dots) báo hiệu vị trí slide cho người dùng */}
                 <div className="d-flex gap-2 mt-4">
                   {banners.map((_, index) => (
                     <button
@@ -178,7 +178,7 @@ export const HomePage: React.FC = () => {
                       onClick={() => setCurrentBanner(index)}
                       className={`rounded-circle border-0 p-0 ${currentBanner === index ? 'bg-white' : 'bg-white opacity-50'}`}
                       style={{ width: '10px', height: '10px', transition: 'all 0.3s ease' }}
-                      aria-label={`Go to slide ${index + 1}`}
+                      aria-label={`Chuyển đến slide ${index + 1}`}
                     />
                   ))}
                 </div>
@@ -188,11 +188,11 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Explore Specialties */}
+        {/* Khám phá chuyên khoa */}
         <section className="container py-5 mt-4">
           <div className="text-center mb-5">
-            <span className="fw-bold text-st-secondary text-uppercase tracking-wider">Our Expertise</span>
-            <h2 className="fs-1 fw-semibold text-st-primary mt-2">Explore Specialties</h2>
+            <span className="fw-bold text-st-secondary text-uppercase tracking-wider">Chuyên môn của chúng tôi</span>
+            <h2 className="fs-1 fw-semibold text-st-primary mt-2">Khám phá chuyên khoa</h2>
           </div>
           
           {errorSpecialties && (
@@ -204,7 +204,7 @@ export const HomePage: React.FC = () => {
           {loadingSpecialties ? (
             <div className="text-center py-5">
               <div className="spinner-border text-st-primary" role="status">
-                <span className="visually-hidden">Loading...</span>
+                <span className="visually-hidden">Đang tải...</span>
               </div>
             </div>
           ) : (
@@ -221,23 +221,23 @@ export const HomePage: React.FC = () => {
                 </div>
               )) : (
                 <div className="col-12 text-center py-4">
-                  <p className="text-muted">No specialties found</p>
+                  <p className="text-muted">Không tìm thấy chuyên khoa nào</p>
                 </div>
               )}
             </div>
           )}
         </section>
 
-        {/* Top Doctors Section */}
+        {/* Phần bác sĩ nổi bật */}
         <section className="bg-st-light py-5 mt-5">
           <div className="container py-4">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
               <div>
-                <span className="small fw-bold text-st-secondary text-uppercase tracking-wider">Our Medical Staff</span>
-                <h2 className="fs-1 fw-semibold text-st-primary mt-2 mb-0">Top Doctors</h2>
+                <span className="small fw-bold text-st-secondary text-uppercase tracking-wider">Đội ngũ y tế của chúng tôi</span>
+                <h2 className="fs-1 fw-semibold text-st-primary mt-2 mb-0">Bác sĩ nổi bật</h2>
               </div>
               <Link to="/doctors" className="fs-5 fw-semibold text-st-secondary text-decoration-none d-flex align-items-center gap-2">
-                View All Doctors <i className="bi bi-arrow-right"></i>
+                Xem tất cả bác sĩ <i className="bi bi-arrow-right"></i>
               </Link>
             </div>
 
@@ -250,7 +250,7 @@ export const HomePage: React.FC = () => {
             {loadingDoctors ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-st-primary" role="status">
-                  <span className="visually-hidden">Loading...</span>
+                  <span className="visually-hidden">Đang tải...</span>
                 </div>
               </div>
             ) : (
@@ -263,7 +263,7 @@ export const HomePage: React.FC = () => {
                   ))
                 ) : (
                   <div className="col-12 text-center py-4">
-                    <p className="text-muted">No doctors available</p>
+                    <p className="text-muted">Không có bác sĩ nào</p>
                   </div>
                 )}
               </div>

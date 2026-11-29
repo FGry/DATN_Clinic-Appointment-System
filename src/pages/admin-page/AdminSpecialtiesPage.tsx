@@ -50,10 +50,10 @@ export const AdminSpecialtiesPage: React.FC = () => {
     try {
       await specialtyApi.delete(deletingId);
       await loadSpecialties();
-      showToast('Specialty deleted successfully!', 'success');
+      showToast('Xóa chuyên khoa thành công!', 'success');
     } catch (error) {
       console.error(error);
-      showToast('Failed to delete specialty!', 'error');
+      showToast('Xóa chuyên khoa thất bại!', 'error');
     } finally {
       setDeletingId(null);
     }
@@ -63,17 +63,17 @@ export const AdminSpecialtiesPage: React.FC = () => {
     try {
       if (editingId) {
         await specialtyApi.update(editingId, formData);
-        showToast('Specialty updated successfully!', 'success');
+        showToast('Cập nhật chuyên khoa thành công!', 'success');
       } else {
         await specialtyApi.create(formData);
-        showToast('Specialty created successfully!', 'success');
+        showToast('Tạo chuyên khoa thành công!', 'success');
       }
       setShowModal(false);
       await loadSpecialties();
     } catch (error: any) {
       console.error(error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to save specialty!';
-      showToast(errorMessage !== 'Something went wrong' ? errorMessage : 'Failed to save specialty! Specialty might already exist.', 'error');
+      const errorMessage = error instanceof Error ? error.message : 'Lưu chuyên khoa thất bại!';
+      showToast(errorMessage !== 'Something went wrong' ? errorMessage : 'Lưu chuyên khoa thất bại! Chuyên khoa có thể đã tồn tại.', 'error');
     }
   };
 
@@ -108,15 +108,15 @@ export const AdminSpecialtiesPage: React.FC = () => {
       <div className="mx-auto font-manrope" style={{ maxWidth: '1400px', minHeight: '85vh' }}>
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
           <div>
-            <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Manage Specialties</h2>
-            <p className="text-muted mb-0">Configure and monitor clinical departments and medical expertise areas.</p>
+            <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Quản lý Chuyên khoa</h2>
+            <p className="text-muted mb-0">Cấu hình và theo dõi các bộ phận lâm sàng và lĩnh vực chuyên môn y tế.</p>
           </div>
           <button className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={handleAddNew}>
-            <i className="bi bi-plus-lg fs-5"></i> Add New Specialty
+            <i className="bi bi-plus-lg fs-5"></i> Thêm Chuyên khoa mới
           </button>
         </div>
 
-        {/* Bento Stats */}
+        {/* Thống kê */}
         {/* <div className="row g-4 mb-4">
           <div className="col-md-6">
             <div className="card border-0 shadow-sm rounded-4 p-4 d-flex flex-row align-items-center gap-4 bg-white border-start border-4" style={{ borderColor: '#001835' }}>
@@ -124,7 +124,7 @@ export const AdminSpecialtiesPage: React.FC = () => {
                 <i className="bi bi-tags-fill fs-3" style={{ color: '#001835' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Active Specialties</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Chuyên khoa hoạt động</p>
                 <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{specialties.length}</h2>
               </div>
             </div>
@@ -135,8 +135,8 @@ export const AdminSpecialtiesPage: React.FC = () => {
                 <i className="bi bi-graph-up-arrow fs-3" style={{ color: '#006a6a' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Busiest Department</p>
-                <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>Cardiology</h2>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Bộ phận bận nhất</p>
+                <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>Tim mạch</h2>
               </div>
             </div>
           </div>
@@ -144,13 +144,13 @@ export const AdminSpecialtiesPage: React.FC = () => {
 
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
           <div className="card-header bg-white border-bottom p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Clinical Specialties List</h5>
+            <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Danh sách Chuyên khoa</h5>
             <div className="input-group" style={{ maxWidth: '300px' }}>
               <span className="input-group-text bg-light border-0"><i className="bi bi-search text-muted"></i></span>
               <input
                 type="text"
                 className="form-control bg-light border-0 py-2"
-                placeholder="Search specialty..."
+                placeholder="Tìm chuyên khoa..."
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               />
@@ -160,14 +160,14 @@ export const AdminSpecialtiesPage: React.FC = () => {
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr className="text-uppercase text-muted fw-bold" style={{ fontSize: '12px' }}>
-                  <th className="py-3 px-4" style={{ width: '30%' }}>Specialty Name</th>
-                  <th className="py-3 px-4">Description</th>
-                  <th className="py-3 px-4 text-end">Actions</th>
+                  <th className="py-3 px-4" style={{ width: '30%' }}>Tên Chuyên khoa</th>
+                  <th className="py-3 px-4">Mô tả</th>
+                  <th className="py-3 px-4 text-end">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
                 {loading && <tr><td colSpan={3} className="text-center py-5"><div className="spinner-border text-primary"></div></td></tr>}
-                {!loading && currentSpecialties.length === 0 && <tr><td colSpan={3} className="text-center py-5 text-muted">No specialties found.</td></tr>}
+                {!loading && currentSpecialties.length === 0 && <tr><td colSpan={3} className="text-center py-5 text-muted">Không tìm thấy chuyên khoa.</td></tr>}
                 {!loading && currentSpecialties.map((specialty) => (
                   <tr key={specialty.id}>
                     <td className="px-4 py-3">
@@ -193,13 +193,13 @@ export const AdminSpecialtiesPage: React.FC = () => {
           
           {totalPages > 1 && (
             <div className="card-footer bg-white border-top p-4 d-flex justify-content-between align-items-center">
-              <span className="text-muted small">Showing {currentSpecialties.length} of {filteredSpecialties.length} specialties</span>
+              <span className="text-muted small">Hiển thị {currentSpecialties.length} / {filteredSpecialties.length} chuyên khoa</span>
               <div className="d-flex gap-2">
-                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>Prev</button>
+                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>Trước</button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button key={page} className={`btn btn-sm px-3 rounded-3 ${currentPage === page ? 'text-white' : 'btn-outline-light border text-dark'}`} style={{ backgroundColor: currentPage === page ? '#001835' : 'transparent' }} onClick={() => setCurrentPage(page)}>{page}</button>
                 ))}
-                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Next</button>
+                <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Tiếp</button>
               </div>
             </div>
           )}
@@ -207,7 +207,7 @@ export const AdminSpecialtiesPage: React.FC = () => {
 
         <ToastNotification show={toast.show} message={toast.message} type={toast.type} onClose={() => setToast({ ...toast, show: false })} />
 
-        {/* --- Add/Edit Modal --- */}
+        {/* --- Modal Thêm/Chỉnh sửa --- */}
         {showModal && (
           <>
             <div className="modal-backdrop fade show" style={{ backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0,24,53,0.5)' }}></div>
@@ -215,22 +215,22 @@ export const AdminSpecialtiesPage: React.FC = () => {
               <div className="modal-dialog modal-dialog-centered">
                 <div className="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
                   <div className="modal-header bg-white py-4 px-4 border-bottom">
-                    <h5 className="modal-title fw-bold font-manrope" style={{ color: '#001835' }}>{editingId ? 'Edit Specialty' : 'Add New Specialty'}</h5>
+                    <h5 className="modal-title fw-bold font-manrope" style={{ color: '#001835' }}>{editingId ? 'Chỉnh sửa Chuyên khoa' : 'Thêm Chuyên khoa mới'}</h5>
                     <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
                   </div>
                   <div className="modal-body p-4 p-md-5">
                     <div className="mb-4">
-                      <InputField id="name" label="Specialty Name" type="text" icon="tags" placeholder="e.g. Cardiology" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+                      <InputField id="name" label="Tên Chuyên khoa" type="text" icon="tags" placeholder="vd. Tim mạch" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
                     </div>
                     <div className="mb-3">
-                      <label className="form-label fw-bold text-muted small">Description</label>
-                      <textarea className="form-control py-3 bg-light border-0 shadow-sm" placeholder="Enter specialty description" rows={4} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })}></textarea>
+                      <label className="form-label fw-bold text-muted small">Mô tả</label>
+                      <textarea className="form-control py-3 bg-light border-0 shadow-sm" placeholder="Nhập mô tả chuyên khoa" rows={4} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })}></textarea>
                     </div>
                   </div>
                   <div className="modal-footer bg-light py-3 px-4 border-top-0">
-                    <button type="button" onClick={() => setShowModal(false)} className="btn btn-link text-muted fw-bold text-decoration-none px-4">Cancel</button>
+                    <button type="button" onClick={() => setShowModal(false)} className="btn btn-link text-muted fw-bold text-decoration-none px-4">Hủy</button>
                     <button type="button" onClick={handleSave} className="btn text-white fw-bold px-4 rounded-3 shadow-sm" style={{ backgroundColor: '#006a6a' }}>
-                      {editingId ? 'Update Specialty' : 'Create Specialty'}
+                      {editingId ? 'Cập nhật Chuyên khoa' : 'Tạo Chuyên khoa'}
                     </button>
                   </div>
                 </div>
@@ -239,7 +239,7 @@ export const AdminSpecialtiesPage: React.FC = () => {
           </>
         )}
 
-        {/* Delete Confirmation Modal */}
+        {/* Modal Xác nhận Xóa */}
         {deletingId && (
           <>
             <div className="modal-backdrop fade show" style={{ backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0,24,53,0.5)' }}></div>
@@ -250,11 +250,11 @@ export const AdminSpecialtiesPage: React.FC = () => {
                     <div className="text-danger mb-3">
                       <i className="bi bi-exclamation-circle" style={{ fontSize: '3rem' }}></i>
                     </div>
-                    <h5 className="fw-bold mb-2 font-manrope" style={{ color: '#001835' }}>Confirm Deletion</h5>
-                    <p className="text-muted mb-4 small">Are you sure you want to delete this specialty? This action cannot be undone.</p>
+                    <h5 className="fw-bold mb-2 font-manrope" style={{ color: '#001835' }}>Xác nhận Xóa</h5>
+                    <p className="text-muted mb-4 small">Bạn có chắc muốn xóa chuyên khoa này không? Hành động này không thể hoàn tác.</p>
                     <div className="d-flex justify-content-center gap-2">
-                      <button type="button" className="btn btn-light rounded-3 px-4 fw-medium" onClick={() => setDeletingId(null)}>Cancel</button>
-                      <button type="button" className="btn btn-danger rounded-3 px-4 fw-medium" onClick={confirmDelete}>Delete</button>
+                      <button type="button" className="btn btn-light rounded-3 px-4 fw-medium" onClick={() => setDeletingId(null)}>Hủy</button>
+                      <button type="button" className="btn btn-danger rounded-3 px-4 fw-medium" onClick={confirmDelete}>Xóa</button>
                     </div>
                   </div>
                 </div>

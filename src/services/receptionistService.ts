@@ -1,6 +1,6 @@
 import { apiRequest } from './api';
 
-// --- Types ---
+// --- Kiểu dữ liệu ---
 export interface AdminDoctorResponse {
   id: number;
   fullName: string;
@@ -49,10 +49,10 @@ export interface AppointmentStatusRequest {
   status: 'CONFIRMED' | 'REJECTED';
 }
 
-// --- Service ---
+// --- Dịch vụ ---
 
 export const receptionistService = {
-  // Doctor Schedule API
+  // API lịch làm việc bác sĩ
   createSchedule: (request: DoctorScheduleRequest) => 
     apiRequest<DoctorScheduleResponse>('/api/receptionist/schedules', {
       method: 'POST',
@@ -73,7 +73,7 @@ export const receptionistService = {
       method: 'DELETE',
     }),
 
-  // Appointment API
+  // API lịch khám
   createAppointment: (request: AppointmentRequest) => 
     apiRequest<AppointmentResponse>('/api/receptionist/appointments', {
       method: 'POST',

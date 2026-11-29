@@ -30,20 +30,20 @@ export const DoctorLayout: React.FC<DoctorLayoutProps> = ({ children }) => {
              </div> */}
              <div className="text-start">
                 <h5 className="mb-0 fw-bold tracking-tight text-white">HealthSync</h5>
-                <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Physician Portal</small>
+                <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Cổng thông tin bác sĩ</small>
              </div>
           </div>
         </div>
         
         <nav className="nav flex-column flex-grow-1 px-3 gap-2">
           <Link to="/doctor" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isDashboardActive}`}>
-            <i className="bi bi-grid-1x2-fill fs-5"></i> Dashboard
+            <i className="bi bi-grid-1x2-fill fs-5"></i> Tổng quan
           </Link>
           <Link to="/doctor/patients" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/doctor/patients')}`}>
-            <i className="bi bi-people-fill fs-5"></i> Today's Patients
+            <i className="bi bi-people-fill fs-5"></i> Bệnh nhân hôm nay
           </Link>
           <Link to="/doctor/schedule" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/doctor/schedule')}`}>
-            <i className="bi bi-calendar-week-fill fs-5"></i> Schedule
+            <i className="bi bi-calendar-week-fill fs-5"></i> Lịch làm việc
           </Link>
         </nav>
 
@@ -51,8 +51,8 @@ export const DoctorLayout: React.FC<DoctorLayoutProps> = ({ children }) => {
            <div className="d-flex align-items-center gap-3 px-2">
               <i className="bi bi-shield-check-fill fs-5" style={{ color: '#6fd7d6' }}></i>
               <div className="lh-1">
-                <p className="fw-bold text-uppercase mb-1 text-white-50" style={{ fontSize: '9px', letterSpacing: '0.5px' }}>HIPAA Compliant</p>
-                <p className="small mb-0 text-white opacity-50" style={{ fontSize: '10px' }}>Secure clinical access</p>
+                <p className="fw-bold text-uppercase mb-1 text-white-50" style={{ fontSize: '9px', letterSpacing: '0.5px' }}>Tuân thủ HIPAA</p>
+                <p className="small mb-0 text-white opacity-50" style={{ fontSize: '10px' }}>Truy cập lâm sàng an toàn</p>
               </div>
            </div>
         </div>
@@ -63,7 +63,7 @@ export const DoctorLayout: React.FC<DoctorLayoutProps> = ({ children }) => {
           
           <div className="input-group" style={{ maxWidth: '400px' }}>
             {/* <span className="input-group-text bg-light border-0 text-muted rounded-start-pill ps-4"><i className="bi bi-search"></i></span>
-            <input type="text" className="form-control bg-light border-0 rounded-end-pill py-2.5 shadow-none focus-ring-teal" placeholder="Search patient ID or records..." style={{ fontSize: '14px' }} /> */}
+            <input type="text" className="form-control bg-light border-0 rounded-end-pill py-2.5 shadow-none focus-ring-teal" placeholder="Tìm kiếm bệnh nhân hoặc hồ sơ..." style={{ fontSize: '14px' }} /> */}
           </div>
 
           <div className="d-flex align-items-center gap-4">
@@ -73,10 +73,10 @@ export const DoctorLayout: React.FC<DoctorLayoutProps> = ({ children }) => {
             <div className="border-start" style={{ height: '30px' }}></div>
             <div className="d-flex align-items-center gap-3 ps-2">
               <div className="text-end d-none d-md-block">
-                <p className="mb-0 fw-bold lh-1 text-dark" style={{ color: '#001835' }}>Dr. Jenkins</p>
-                <small className="fw-bold" style={{ color: '#006a6a', fontSize: '11px', textTransform: 'uppercase' }}>Cardiology</small>
+                <p className="mb-0 fw-bold lh-1 text-dark" style={{ color: '#001835' }}>Bs. Jenkins</p>
+                <small className="fw-bold" style={{ color: '#006a6a', fontSize: '11px', textTransform: 'uppercase' }}>Tim mạch</small>
               </div>
-              <img src="https://placehold.co/100x100" alt="Profile" className="rounded-circle border border-2 border-white shadow-sm" style={{ width: '44px', height: '44px', objectFit: 'cover' }} />
+              <img src="https://placehold.co/100x100" alt="Hồ sơ" className="rounded-circle border border-2 border-white shadow-sm" style={{ width: '44px', height: '44px', objectFit: 'cover' }} />
               <LogoutButton className="ms-2 transition-all active-scale" />
             </div>
           </div>

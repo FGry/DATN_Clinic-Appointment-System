@@ -65,7 +65,7 @@ export const AdminDoctorsPage: React.FC = () => {
       setDoctors(data);
     } catch (error) {
       console.error(error);
-      showToast('Failed to load doctors!', 'error');
+      showToast('Tải danh sách bác sĩ thất bại!', 'error');
     } finally {
       setLoading(false);
     }
@@ -77,7 +77,7 @@ export const AdminDoctorsPage: React.FC = () => {
       setSpecialties(data);
     } catch (error) {
       console.error(error);
-      showToast('Failed to load specialties!', 'error');
+      showToast('Tải danh sách chuyên khoa thất bại!', 'error');
     }
   };
 
@@ -151,12 +151,12 @@ export const AdminDoctorsPage: React.FC = () => {
       !formData.avaUrl.trim() ||
       formData.specialtyId <= 0
     ) {
-      showToast('Please fill all required fields!', 'error');
+      showToast('Vui lòng điền đầy đủ các trường bắt buộc!', 'error');
       return false;
     }
 
     if (formData.fee < 0) {
-      showToast('Fee must be greater than or equal to 0!', 'error');
+      showToast('Phí khám phải lớn hơn hoặc bằng 0!', 'error');
       return false;
     }
 
@@ -184,7 +184,7 @@ export const AdminDoctorsPage: React.FC = () => {
           avaUrl: formData.avaUrl,
         };
         await doctorApi.update(editingId, payload);
-        showToast('Doctor updated successfully!', 'success');
+        showToast('Cập nhật bác sĩ thành công!', 'success');
       } else {
         const payload: CreateDoctorPayload = {
           fullName: formData.fullName,
@@ -199,14 +199,14 @@ export const AdminDoctorsPage: React.FC = () => {
           avaUrl: formData.avaUrl,
         };
         await doctorApi.create(payload);
-        showToast('Doctor created successfully!', 'success');
+        showToast('Tạo bác sĩ thành công!', 'success');
       }
 
       setShowModal(false);
       await loadDoctors();
     } catch (error: unknown) {
       console.error(error);
-      showToast('Failed to save doctor!', 'error');
+      showToast('Lưu thông tin bác sĩ thất bại!', 'error');
     }
   };
 
@@ -217,11 +217,11 @@ export const AdminDoctorsPage: React.FC = () => {
 
     try {
       await doctorApi.deleteById(deletingId);
-      showToast('Doctor deleted successfully!', 'success');
+      showToast('Xóa bác sĩ thành công!', 'success');
       await loadDoctors();
     } catch (error) {
       console.error(error);
-      showToast('Failed to delete doctor!', 'error');
+      showToast('Xóa bác sĩ thất bại!', 'error');
     } finally {
       setDeletingId(null);
     }
@@ -232,12 +232,12 @@ export const AdminDoctorsPage: React.FC = () => {
       <div className="mx-auto" style={{ maxWidth: '1400px', minHeight: '85vh' }}>
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
           <div>
-            <h2 className="fw-bolder font-manrope text-dark mb-1">Manage Doctors</h2>
+            <h2 className="fw-bolder font-manrope text-dark mb-1">Quản lý Bác sĩ</h2>
             <p className="text-muted mb-0">Quản lý danh sách bác sĩ, chuyên khoa và thông tin hành nghề.</p>
           </div>
           <button className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={openCreateModal}>
             <i className="bi bi-plus-lg fs-5"></i>
-            Add New Doctor
+            Thêm Bác sĩ mới
           </button>
         </div>
 
@@ -248,7 +248,7 @@ export const AdminDoctorsPage: React.FC = () => {
                 <i className="bi bi-person-badge-fill fs-3"></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Total Doctors</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Tổng Bác sĩ</p>
                 <h2 className="fw-bolder mb-0 font-manrope">{doctors.length}</h2>
               </div>
             </div>
@@ -259,7 +259,7 @@ export const AdminDoctorsPage: React.FC = () => {
                 <i className="bi bi-hospital-fill fs-3"></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Total Specialties</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Tổng Chuyên khoa</p>
                 <h2 className="fw-bolder mb-0 font-manrope">{specialties.length}</h2>
               </div>
             </div>
@@ -269,11 +269,11 @@ export const AdminDoctorsPage: React.FC = () => {
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
           <div className="card-header bg-light border-bottom p-4">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-              <h5 className="mb-0 fw-bold font-manrope">Doctor Directory</h5>
+              <h5 className="mb-0 fw-bold font-manrope">Danh sách Bác sĩ</h5>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Search by doctor, email, phone or specialty..."
+                placeholder="Tìm theo bác sĩ, email, SĐT hoặc chuyên khoa..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -288,12 +288,12 @@ export const AdminDoctorsPage: React.FC = () => {
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Doctor</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Specialty</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Contact</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Fee</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Experience</th>
-                  <th className="py-3 px-4 text-end text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Actions</th>
+                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Bác sĩ</th>
+                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Chuyên khoa</th>
+                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Liên hệ</th>
+                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Phí khám</th>
+                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Kinh nghiệm</th>
+                  <th className="py-3 px-4 text-end text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -305,7 +305,7 @@ export const AdminDoctorsPage: React.FC = () => {
                   </tr>
                 ) : currentDoctors.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center py-4 text-muted">No doctors found</td>
+                    <td colSpan={6} className="text-center py-4 text-muted">Không tìm thấy bác sĩ</td>
                   </tr>
                 ) : (
                   currentDoctors.map((doctor) => (
@@ -332,13 +332,13 @@ export const AdminDoctorsPage: React.FC = () => {
                       <td className="px-4 py-3 text-muted">{doctor.fee.toLocaleString()}</td>
                       <td className="px-4 py-3 text-muted">{doctor.experience}</td>
                       <td className="px-4 py-3 text-end">
-                        <button className="btn btn-link text-primary p-0 me-3" onClick={() => openEditModal(doctor)} title="Edit">
+                        <button className="btn btn-link text-primary p-0 me-3" onClick={() => openEditModal(doctor)} title="Chỉnh sửa">
                           <i className="bi bi-pencil-square fs-5"></i>
                         </button>
                         <button
                           className="btn btn-link text-danger p-0"
                           onClick={() => setDeletingId(doctor.id ?? null)}
-                          title="Delete"
+                          title="Xóa"
                         >
                           <i className="bi bi-trash fs-5"></i>
                         </button>
@@ -356,7 +356,7 @@ export const AdminDoctorsPage: React.FC = () => {
                 <ul className="pagination mb-0">
                   <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
                     <button className="page-link" onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}>
-                      Previous
+                      Trước
                     </button>
                   </li>
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
@@ -368,7 +368,7 @@ export const AdminDoctorsPage: React.FC = () => {
                   ))}
                   <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
                     <button className="page-link" onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}>
-                      Next
+                      Tiếp
                     </button>
                   </li>
                 </ul>
@@ -382,13 +382,13 @@ export const AdminDoctorsPage: React.FC = () => {
             <div className="modal-dialog modal-dialog-centered modal-lg">
               <div className="modal-content">
                 <div className="modal-header border-bottom">
-                  <h5 className="modal-title fw-bold font-manrope">{editingId ? 'Edit Doctor' : 'Add New Doctor'}</h5>
+                  <h5 className="modal-title fw-bold font-manrope">{editingId ? 'Chỉnh sửa Bác sĩ' : 'Thêm Bác sĩ mới'}</h5>
                   <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
                 </div>
                 <div className="modal-body">
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Full Name *</label>
+                      <label className="form-label fw-bold">Họ tên *</label>
                       <input
                         className="form-control"
                         value={formData.fullName}
@@ -405,7 +405,7 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Phone *</label>
+                      <label className="form-label fw-bold">Số điện thoại *</label>
                       <input
                         className="form-control"
                         value={formData.phone}
@@ -413,7 +413,7 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Address *</label>
+                      <label className="form-label fw-bold">Địa chỉ *</label>
                       <input
                         className="form-control"
                         value={formData.address}
@@ -421,18 +421,18 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Gender *</label>
+                      <label className="form-label fw-bold">Giới tính *</label>
                       <select
                         className="form-select"
                         value={formData.gender ? 'male' : 'female'}
                         onChange={(e) => setFormData({ ...formData, gender: e.target.value === 'male' })}
                       >
-                        <option value="male">Male (true)</option>
-                        <option value="female">Female (false)</option>
+                        <option value="male">Nam (true)</option>
+                        <option value="female">Nữ (false)</option>
                       </select>
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Password *</label>
+                      <label className="form-label fw-bold">Mật khẩu *</label>
                       <input
                         type="password"
                         className="form-control"
@@ -442,13 +442,13 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Specialty *</label>
+                      <label className="form-label fw-bold">Chuyên khoa *</label>
                       <select
                         className="form-select"
                         value={formData.specialtyId}
                         onChange={(e) => setFormData({ ...formData, specialtyId: Number(e.target.value) })}
                       >
-                        <option value={0}>Select specialty</option>
+                        <option value={0}>Chọn chuyên khoa</option>
                         {specialties.map((specialty) => (
                           <option key={specialty.id} value={specialty.id}>
                             {specialty.name}
@@ -457,7 +457,7 @@ export const AdminDoctorsPage: React.FC = () => {
                       </select>
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Fee *</label>
+                      <label className="form-label fw-bold">Phí khám *</label>
                       <input
                         type="number"
                         className="form-control"
@@ -467,16 +467,16 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Experience *</label>
+                      <label className="form-label fw-bold">Kinh nghiệm *</label>
                       <input
                         className="form-control"
                         value={formData.experience}
                         onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                        placeholder="e.g. 7 years"
+                        placeholder="vd. 7 năm"
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Avatar URL *</label>
+                      <label className="form-label fw-bold">URL Ảnh đại diện *</label>
                       <input
                         className="form-control"
                         value={formData.avaUrl}
@@ -488,10 +488,10 @@ export const AdminDoctorsPage: React.FC = () => {
                 </div>
                 <div className="modal-footer border-top">
                   <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>
-                    Cancel
+                    Hủy
                   </button>
                   <button type="button" className="btn btn-primary" onClick={handleSave}>
-                    {editingId ? 'Update' : 'Create'}
+                    {editingId ? 'Cập nhật' : 'Tạo mới'}
                   </button>
                 </div>
               </div>
@@ -504,18 +504,18 @@ export const AdminDoctorsPage: React.FC = () => {
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
                 <div className="modal-header border-bottom">
-                  <h5 className="modal-title fw-bold font-manrope">Delete Doctor</h5>
+                  <h5 className="modal-title fw-bold font-manrope">Xóa Bác sĩ</h5>
                   <button type="button" className="btn-close" onClick={() => setDeletingId(null)}></button>
                 </div>
                 <div className="modal-body">
-                  <p className="mb-0">Are you sure you want to delete this doctor? This action cannot be undone.</p>
+                  <p className="mb-0">Bạn có chắc muốn xóa bác sĩ này không? Hành động này không thể hoàn tác.</p>
                 </div>
                 <div className="modal-footer border-top">
                   <button type="button" className="btn btn-secondary" onClick={() => setDeletingId(null)}>
-                    Cancel
+                    Hủy
                   </button>
                   <button type="button" className="btn btn-danger" onClick={confirmDelete}>
-                    Delete
+                    Xóa
                   </button>
                 </div>
               </div>

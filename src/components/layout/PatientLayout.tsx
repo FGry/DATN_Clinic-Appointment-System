@@ -21,7 +21,7 @@ export const PatientLayout: React.FC<PatientLayoutProps> = ({ children }) => {
 
   return (
     <div className="d-flex bg-light min-vh-100 font-manrope">
-      {/* --- Sidebar --- */}
+      {/* --- Thanh bên --- */}
       <aside className="border-end-0 position-fixed top-0 start-0 vh-100 d-flex flex-column shadow-sm" style={{ width: '280px', zIndex: 1040, backgroundColor: '#001835' }}>
         
         <div className="p-3 pt-3 mb-4 border-bottom text-center" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
@@ -31,30 +31,30 @@ export const PatientLayout: React.FC<PatientLayoutProps> = ({ children }) => {
              </div> */}
              <div className="text-start">
                 <h5 className="mb-0 fw-bold tracking-tight text-white">HealthSync</h5>
-                <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Patient Portal</small>
+                <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Cổng thông tin bệnh nhân</small>
              </div>
           </div>
         </div>
         
         <nav className="nav flex-column grow px-3 gap-2">
           <Link to="/patient" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isDashboardActive}`}>
-            <i className="bi bi-grid-1x2-fill fs-5"></i> Dashboard
+            <i className="bi bi-grid-1x2-fill fs-5"></i> Tổng quan
           </Link>
           <Link to="/patient/appointments" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/patient/appointments')}`}>
-            <i className="bi bi-calendar2-check-fill fs-5"></i> My Appointments
+            <i className="bi bi-calendar2-check-fill fs-5"></i> Lịch khám của tôi
           </Link>
           {/* <Link to="/patient/records" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/patient/records')}`}>
-            <i className="bi bi-clipboard2-pulse-fill fs-5"></i> Medical Records
+            <i className="bi bi-clipboard2-pulse-fill fs-5"></i> Hồ sơ bệnh án
           </Link> */}
 
-          {/* Booking Button inside Sidebar */}
+          {/* Nút đặt lịch trong thanh bên */}
           {/* {onOpenBookingModal && (
             <div className="mt-4 px-2">
               <button 
                 onClick={onOpenBookingModal}
                 className="btn btn-st-secondary w-100 fw-semibold py-2 d-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm transition-all active-scale"
               >
-                <i className="bi bi-plus-circle-fill"></i> New Appointment
+                <i className="bi bi-plus-circle-fill"></i> Đặt lịch mới
               </button>
             </div>
           )} */}
@@ -64,20 +64,20 @@ export const PatientLayout: React.FC<PatientLayoutProps> = ({ children }) => {
            <div className="d-flex align-items-center gap-3 px-2">
               <i className="bi bi-shield-check-fill fs-5" style={{ color: '#6fd7d6' }}></i>
               <div className="lh-1">
-                <p className="fw-bold text-uppercase mb-1 text-white-50" style={{ fontSize: '9px', letterSpacing: '0.5px' }}>Privacy Assured</p>
-                <p className="small mb-0 text-white opacity-50" style={{ fontSize: '10px' }}>Your data is encrypted</p>
+                <p className="fw-bold text-uppercase mb-1 text-white-50" style={{ fontSize: '9px', letterSpacing: '0.5px' }}>Bảo mật thông tin</p>
+                <p className="small mb-0 text-white opacity-50" style={{ fontSize: '10px' }}>Dữ liệu của bạn được mã hóa</p>
               </div>
            </div>
         </div>
       </aside>
 
-      {/* --- Main Wrapper --- */}
+      {/* --- Vùng nội dung chính --- */}
       <div className="flex-grow-1 d-flex flex-column" style={{ marginLeft: '280px' }}>
         <header className="bg-white border-bottom position-sticky top-0 d-flex justify-content-between align-items-center px-4 py-3 shadow-sm" style={{ zIndex: 1030 }}>
           
           <div className="input-group" style={{ maxWidth: '400px' }}>
             {/* <span className="input-group-text bg-light border-0 text-muted rounded-start-pill ps-4"><i className="bi bi-search"></i></span>
-            <input type="text" className="form-control bg-light border-0 rounded-end-pill py-2.5 shadow-none focus-ring-teal" placeholder="Search doctors, specialties..." style={{ fontSize: '14px' }} /> */}
+            <input type="text" className="form-control bg-light border-0 rounded-end-pill py-2.5 shadow-none focus-ring-teal" placeholder="Tìm bác sĩ, chuyên khoa..." style={{ fontSize: '14px' }} /> */}
           </div>
 
           <div className="d-flex align-items-center gap-4">
@@ -87,7 +87,7 @@ export const PatientLayout: React.FC<PatientLayoutProps> = ({ children }) => {
             </button>
             <div className="border-start" style={{ height: '30px' }}></div>
             <div className="d-flex align-items-center gap-3 ps-2">
-              <img src="https://placehold.co/100x100" alt="Profile" className="rounded-circle border-white shadow-sm" style={{ width: '44px', height: '44px', objectFit: 'cover', border: '2px solid white' }} />
+              <img src="https://placehold.co/100x100" alt="Hồ sơ" className="rounded-circle border-white shadow-sm" style={{ width: '44px', height: '44px', objectFit: 'cover', border: '2px solid white' }} />
               <LogoutButton className="ms-2 transition-all active-scale" />
             </div>
           </div>

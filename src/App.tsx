@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ChatWidget } from './components/chat/ChatWidget';
 import { ProtectedRoute } from './components/ProtectedRoute';
 // Import các Pages đã tạo
 import { LoginPage } from './pages/auth-page/LoginPage';
@@ -74,6 +75,7 @@ function App() {
           </div>
         } />
       </Routes>
+      <ChatWidget />
     </BrowserRouter>
   );
 }

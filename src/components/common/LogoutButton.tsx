@@ -17,7 +17,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({ className = '', labe
       {...props}
     >
       <i className="bi bi-box-arrow-right fs-6"></i>
-      <span className={labelClassName}>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
+      <span className={labelClassName}>{isLoggingOut ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
     </button>
   );
 };

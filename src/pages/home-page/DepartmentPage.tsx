@@ -18,7 +18,7 @@ export const DepartmentPage: React.FC = () => {
         setSpecialties(specs || []);
       } catch (err) {
         setSpecialties([]);
-        setError('Failed to load specialties. Please try again later.');
+        setError('Không thể tải danh sách chuyên khoa. Vui lòng thử lại sau.');
       } finally {
         setLoading(false);
       }
@@ -32,8 +32,8 @@ export const DepartmentPage: React.FC = () => {
       <Header />
       <main className="container py-5" style={{ paddingTop: '120px' }}>
         <div className="text-center mb-5">
-          <span className="text-st-secondary fw-bold text-uppercase tracking-widest">Our Expertise</span>
-          <h1 className="display-4 fw-bold text-st-primary mt-2">Medical Specialties</h1>
+          <span className="text-st-secondary fw-bold text-uppercase tracking-widest">Chuyên môn của chúng tôi</span>
+          <h1 className="display-4 fw-bold text-st-primary mt-2">Các chuyên khoa y tế</h1>
         </div>
 
         {error && (
@@ -45,7 +45,7 @@ export const DepartmentPage: React.FC = () => {
         {loading ? (
           <div className="text-center py-5">
             <div className="spinner-border text-st-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
+              <span className="visually-hidden">Đang tải...</span>
             </div>
           </div>
         ) : (
@@ -64,7 +64,7 @@ export const DepartmentPage: React.FC = () => {
               </div>
             )) : (
               <div className="col-12 text-center py-4">
-                <p className="text-muted">No specialties available</p>
+                <p className="text-muted">Không có chuyên khoa nào</p>
               </div>
             )}
           </div>

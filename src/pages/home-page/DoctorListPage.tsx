@@ -27,11 +27,11 @@ export const DoctorListPage: React.FC = () => {
         }));
         setDoctors(mapped);
         setFilteredDoctors(mapped);
-        console.log('Doctor list fetched:', mapped);
+        console.log('Danh sách bác sĩ đã tải:', mapped);
       } catch (err) {
         setDoctors([]);
         setFilteredDoctors([]);
-        setError('Failed to load doctors. Please try again later.');
+        setError('Không thể tải danh sách bác sĩ. Vui lòng thử lại sau.');
       } finally {
         setLoading(false);
       }
@@ -62,11 +62,11 @@ export const DoctorListPage: React.FC = () => {
             <div className="col-md-7">
               <nav aria-label="breadcrumb" className="mb-3">
                 <ol className="breadcrumb mb-0 fw-semibold">
-                  <li className="breadcrumb-item"><Link to="/" className="text-decoration-none text-muted">Home</Link></li>
-                  <li className="breadcrumb-item active text-st-primary">Doctors</li>
+                  <li className="breadcrumb-item"><Link to="/" className="text-decoration-none text-muted">Trang chủ</Link></li>
+                  <li className="breadcrumb-item active text-st-primary">Bác sĩ</li>
                 </ol>
               </nav>
-              <h1 className="display-4 fw-bold text-st-primary mb-0">Our Medical Specialists</h1>
+              <h1 className="display-4 fw-bold text-st-primary mb-0">Đội ngũ chuyên gia y tế</h1>
             </div>
             <div className="col-md-5">
               <div className="input-group shadow-sm border-0 rounded-3 overflow-hidden">
@@ -75,7 +75,7 @@ export const DoctorListPage: React.FC = () => {
                 <input 
                   type="text" 
                   className="form-control border-0 py-3" 
-                  placeholder="Search by name or specialty..." 
+                  placeholder="Tìm kiếm theo tên hoặc chuyên khoa..." 
                   value={searchTerm}
                   onChange={(e) => handleSearch(e.target.value)}
                 />
@@ -92,7 +92,7 @@ export const DoctorListPage: React.FC = () => {
           {loading ? (
             <div className="text-center py-5">
               <div className="spinner-border text-st-primary" role="status">
-                <span className="visually-hidden">Loading...</span>
+                <span className="visually-hidden">Đang tải...</span>
               </div>
             </div>
           ) : (
@@ -106,7 +106,7 @@ export const DoctorListPage: React.FC = () => {
               ) : (
                 <div className="col-12 text-center py-4">
                   <p className="text-muted">
-                    {doctors.length === 0 ? 'No doctors available' : 'No doctors match your search'}
+                    {doctors.length === 0 ? 'Không có bác sĩ nào' : 'Không tìm thấy bác sĩ phù hợp'}
                   </p>
                 </div>
               )}

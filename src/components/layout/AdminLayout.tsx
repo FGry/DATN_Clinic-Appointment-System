@@ -22,26 +22,26 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         <div className="p-4 mb-4 border-bottom d-flex align-items-center justify-content-between" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
           <div>
             <h5 className="mb-0 fw-bold tracking-tight text-white">HealthSync</h5>
-            <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Front Desk</small>
+            <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Quản trị hệ thống</small>
           </div>
         </div>
         
         <nav className="nav flex-column flex-grow-1 px-3 gap-2">
           <div className="d-flex align-items-center gap-3 px-3 py-3 rounded-3 mb-1" style={{ color: '#6fd7d6', backgroundColor: 'rgba(111, 215, 214, 0.05)' }}>
             <i className="bi bi-grid-1x2-fill fs-5"></i>
-            <span className="fw-bold">Dashboard</span>
+            <span className="fw-bold">Tổng quan</span>
           </div>
           <Link to="/admin/doctors" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/admin/doctors')}`}>
-            <i className="bi bi-heart-pulse-fill fs-5"></i> Doctors
+            <i className="bi bi-heart-pulse-fill fs-5"></i> Bác sĩ
           </Link>
           <Link to="/admin/patients" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/admin/patients')}`}>
-            <i className="bi bi-people-fill fs-5"></i> Patients
+            <i className="bi bi-people-fill fs-5"></i> Bệnh nhân
           </Link>
           <Link to="/admin/receptionists" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/admin/receptionists')}`}>
-            <i className="bi bi-person-badge-fill fs-5"></i> Receptionists
+            <i className="bi bi-person-badge-fill fs-5"></i> Lễ tân
           </Link>
           <Link to="/admin/specialties" className={`nav-link rounded-3 d-flex align-items-center gap-3 px-3 py-3 transition-all ${isActive('/admin/specialties')}`}>
-            <i className="bi bi-tags-fill fs-5"></i> Specialties
+            <i className="bi bi-tags-fill fs-5"></i> Chuyên khoa
           </Link>
         </nav>
       </aside>
@@ -56,18 +56,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             <div className="border-start" style={{ height: '30px' }}></div>
             <div className="d-flex align-items-center gap-3 ps-2">
               <div className="text-end d-none d-md-block">
-                <p className="mb-0 fw-bold lh-1 text-dark" style={{ color: '#001835' }}>System Admin</p>
+                <p className="mb-0 fw-bold lh-1 text-dark" style={{ color: '#001835' }}>Quản trị viên</p>
                 <small className="fw-bold" style={{ color: '#006a6a', fontSize: '11px', textTransform: 'uppercase' }}>Superuser</small>
               </div>
-              <img src="https://placehold.co/100x100" alt="Profile" className="rounded-circle border border-2 border-white shadow-sm" style={{ width: '44px', height: '44px', objectFit: 'cover' }} />
+              <img src="https://placehold.co/100x100" alt="Hồ sơ" className="rounded-circle border border-2 border-white shadow-sm" style={{ width: '44px', height: '44px', objectFit: 'cover' }} />
               
-              {/* Thay đổi nút logout sang btn-st-secondary */}
+              {/* Nút đăng xuất */}
               <button 
                 className="btn btn-st-secondary btn-sm d-flex align-items-center justify-content-center gap-2 fw-semibold px-3 py-2 rounded-3 ms-2 transition-all active-scale"
                 onClick={() => navigate('/login')}
               >
                 <i className="bi bi-box-arrow-right fs-6"></i>
-                <span className="d-none d-lg-inline">Logout</span>
+                <span className="d-none d-lg-inline">Đăng xuất</span>
               </button>
             </div>
           </div>

@@ -25,7 +25,7 @@ export const AdminReceptionistsPage: React.FC = () => {
       setReceptionists(data);
     } catch (err: any) {
       console.error(err);
-      setError((err && err.message) || 'Failed to load receptionists');
+      setError((err && err.message) || 'Tải danh sách lễ tân thất bại');
     } finally {
       setLoading(false);
     }
@@ -50,11 +50,11 @@ export const AdminReceptionistsPage: React.FC = () => {
 
   const handleSave = async () => {
     if (!formData.fullName || !formData.username || !formData.phone || !formData.address || !formData.email) {
-      setError('Please fill all required fields.');
+      setError('Vui lòng điền đầy đủ các trường bắt buộc.');
       return;
     }
     if (!formData.password && !editingId) {
-      setError('Password is required when creating a receptionist account.');
+      setError('Mật khẩu bắt buộc khi tạo tài khoản lễ tân.');
       return;
     }
 
@@ -71,7 +71,7 @@ export const AdminReceptionistsPage: React.FC = () => {
       await loadReceptionists();
     } catch (err: any) {
       console.error(err);
-      setError((err && err.message) || 'Failed to save receptionist');
+      setError((err && err.message) || 'Lưu thông tin lễ tân thất bại');
     } finally {
       setSaving(false);
     }
@@ -85,7 +85,7 @@ export const AdminReceptionistsPage: React.FC = () => {
       await loadReceptionists();
     } catch (err: any) {
       console.error(err);
-      setError((err && err.message) || 'Failed to delete receptionist');
+      setError((err && err.message) || 'Xóa lễ tân thất bại');
       setDeleteTarget(null);
     }
   };
@@ -95,15 +95,15 @@ export const AdminReceptionistsPage: React.FC = () => {
       <div className="mx-auto font-manrope" style={{ maxWidth: '1400px', minHeight: '85vh' }}>
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
           <div>
-            <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Manage Receptionists</h2>
-            <p className="text-muted mb-0">Oversee front-desk personnel, shift schedules, and staff credentials.</p>
+            <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Quản lý Lễ tân</h2>
+            <p className="text-muted mb-0">Quản lý nhân viên lễ tân, lịch trực và thông tin tài khoản.</p>
           </div>
           <button className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={handleAddNew}>
-            <i className="bi bi-plus-lg fs-5"></i> Add New Receptionist
+            <i className="bi bi-plus-lg fs-5"></i> Thêm Lễ tân mới
           </button>
         </div>
 
-        {/* Bento Stats */}
+        {/* Thống kê */}
         {/* <div className="row g-4 mb-4">
           <div className="col-md-6">
             <div className="card border-0 shadow-sm rounded-4 p-4 d-flex flex-row align-items-center gap-4 bg-white border-start border-4" style={{ borderColor: '#001835' }}>
@@ -111,7 +111,7 @@ export const AdminReceptionistsPage: React.FC = () => {
                 <i className="bi bi-person-workspace fs-3" style={{ color: '#001835' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Total Receptionists</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Tổng Lễ tân</p>
                 <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{receptionists.length}</h2>
               </div>
             </div>
@@ -122,7 +122,7 @@ export const AdminReceptionistsPage: React.FC = () => {
                 <i className="bi bi-envelope-check-fill fs-3" style={{ color: '#006a6a' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Unique Emails</p>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Email duy nhất</p>
                 <h2 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{new Set(receptionists.map(r => r.email)).size}</h2>
               </div>
             </div>
@@ -131,29 +131,29 @@ export const AdminReceptionistsPage: React.FC = () => {
 
         {error && !showModal && <div className="alert alert-danger shadow-sm border-0 mb-4">{error}</div>}
 
-        {/* Table Area */}
+        {/* Khu vực bảng */}
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
           <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
-            <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Receptionist Directory</h5>
-            <button className="btn btn-sm btn-outline-light border text-muted px-3" onClick={loadReceptionists} title="Refresh">
-              <i className="bi bi-arrow-clockwise me-1"></i> Refresh
+            <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Danh sách Lễ tân</h5>
+            <button className="btn btn-sm btn-outline-light border text-muted px-3" onClick={loadReceptionists} title="Làm mới">
+              <i className="bi bi-arrow-clockwise me-1"></i> Làm mới
             </button>
           </div>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr className="text-uppercase text-muted fw-bold" style={{ fontSize: '12px' }}>
-                  <th className="py-3 px-4">Name</th>
-                  <th className="py-3 px-4">Username</th>
-                  <th className="py-3 px-4">Contact Info</th>
-                  <th className="py-3 px-4 text-end">Actions</th>
+                  <th className="py-3 px-4">Họ tên</th>
+                  <th className="py-3 px-4">Tên đăng nhập</th>
+                  <th className="py-3 px-4">Thông tin liên hệ</th>
+                  <th className="py-3 px-4 text-end">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
                 {loading ? (
                   <tr><td colSpan={4} className="text-center py-5"><div className="spinner-border text-primary" role="status"></div></td></tr>
                 ) : receptionists.length === 0 ? (
-                  <tr><td colSpan={4} className="text-center py-5 text-muted">No receptionist accounts found.</td></tr>
+                  <tr><td colSpan={4} className="text-center py-5 text-muted">Không tìm thấy tài khoản lễ tân.</td></tr>
                 ) : (
                   receptionists.map((item) => (
                     <tr key={item.id ?? item.username}>
@@ -186,7 +186,7 @@ export const AdminReceptionistsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* --- Add/Edit Modal --- */}
+      {/* --- Modal Thêm/Chỉnh sửa --- */}
       {showModal && (
         <>
           <div className="modal-backdrop fade show" style={{ backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0,24,53,0.5)' }}></div>
@@ -194,36 +194,36 @@ export const AdminReceptionistsPage: React.FC = () => {
             <div className="modal-dialog modal-dialog-centered modal-lg">
               <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <div className="modal-header bg-white py-4 px-4 border-bottom">
-                  <h4 className="modal-title font-manrope fw-bolder" style={{ color: '#001835' }}>{editingId ? 'Edit Receptionist' : 'Add New Receptionist'}</h4>
+                  <h4 className="modal-title font-manrope fw-bolder" style={{ color: '#001835' }}>{editingId ? 'Chỉnh sửa Lễ tân' : 'Thêm Lễ tân mới'}</h4>
                   <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
                 </div>
                 <div className="modal-body p-4 p-md-5">
                   {error && <div className="alert alert-danger small fw-bold">{error}</div>}
                   <form className="row g-3">
                     <div className="col-md-6">
-                      <InputField id="username" label="Username" type="text" icon="person-badge" value={formData.username} onChange={(e) => setFormData({ ...formData, username: e.target.value })} />
+                      <InputField id="username" label="Tên đăng nhập" type="text" icon="person-badge" value={formData.username} onChange={(e) => setFormData({ ...formData, username: e.target.value })} />
                     </div>
                     <div className="col-md-6">
-                      <InputField id="password" label="Password" type="password" icon="lock" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} placeholder={editingId ? 'Leave blank to keep current' : 'Enter password'} />
+                      <InputField id="password" label="Mật khẩu" type="password" icon="lock" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} placeholder={editingId ? 'Để trống để giữ nguyên' : 'Nhập mật khẩu'} />
                     </div>
                     <div className="col-12">
-                      <InputField id="fullName" label="Full Name" type="text" icon="person" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
+                      <InputField id="fullName" label="Họ tên" type="text" icon="person" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
                     </div>
                     <div className="col-md-6">
-                      <InputField id="email" label="Email Address" type="email" icon="envelope" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                      <InputField id="email" label="Địa chỉ Email" type="email" icon="envelope" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
                     </div>
                     <div className="col-md-6">
-                      <InputField id="phone" label="Phone Number" type="tel" icon="telephone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
+                      <InputField id="phone" label="Số điện thoại" type="tel" icon="telephone" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
                     </div>
                     <div className="col-12">
-                      <InputField id="address" label="Address" type="text" icon="house" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} />
+                      <InputField id="address" label="Địa chỉ" type="text" icon="house" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} />
                     </div>
                   </form>
                 </div>
                 <div className="modal-footer bg-light py-3 px-4 border-top-0">
-                  <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={() => setShowModal(false)}>Cancel</button>
+                  <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={() => setShowModal(false)}>Hủy</button>
                   <button type="button" className="btn text-white fw-bold px-4 rounded-3 shadow-sm" style={{ backgroundColor: '#006a6a' }} onClick={handleSave} disabled={saving}>
-                    {saving ? 'Saving...' : editingId ? 'Update Receptionist' : 'Add Receptionist'}
+                    {saving ? 'Đang lưu...' : editingId ? 'Cập nhật Lễ tân' : 'Thêm Lễ tân'}
                   </button>
                 </div>
               </div>
@@ -232,7 +232,7 @@ export const AdminReceptionistsPage: React.FC = () => {
         </>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Xác nhận Xóa */}
       {deleteTarget && (
         <>
           <div className="modal-backdrop fade show" style={{ backdropFilter: 'blur(5px)', backgroundColor: 'rgba(0,24,53,0.5)' }}></div>
@@ -243,11 +243,11 @@ export const AdminReceptionistsPage: React.FC = () => {
                   <div className="text-danger mb-3">
                     <i className="bi bi-exclamation-circle" style={{ fontSize: '3rem' }}></i>
                   </div>
-                  <h5 className="fw-bold mb-2 font-manrope" style={{ color: '#001835' }}>Delete Receptionist</h5>
-                  <p className="text-muted mb-4 small">Delete account <strong>{deleteTarget.username}</strong>? This action cannot be undone.</p>
+                  <h5 className="fw-bold mb-2 font-manrope" style={{ color: '#001835' }}>Xóa Lễ tân</h5>
+                  <p className="text-muted mb-4 small">Xóa tài khoản <strong>{deleteTarget.username}</strong>? Hành động này không thể hoàn tác.</p>
                   <div className="d-flex justify-content-center gap-2">
-                    <button className="btn btn-light rounded-3 px-4 fw-medium" onClick={() => setDeleteTarget(null)}>Cancel</button>
-                    <button className="btn btn-danger rounded-3 px-4 fw-medium" onClick={confirmDelete}>Delete</button>
+                    <button className="btn btn-light rounded-3 px-4 fw-medium" onClick={() => setDeleteTarget(null)}>Hủy</button>
+                    <button className="btn btn-danger rounded-3 px-4 fw-medium" onClick={confirmDelete}>Xóa</button>
                   </div>
                 </div>
               </div>

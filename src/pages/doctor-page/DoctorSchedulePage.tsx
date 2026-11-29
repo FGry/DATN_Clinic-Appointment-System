@@ -66,7 +66,7 @@ export const DoctorSchedulePage: React.FC = () => {
       return time;
     }
 
-    const suffix = hour >= 12 ? 'PM' : 'AM';
+    const suffix = hour >= 12 ? 'CH' : 'SA';
     const displayHour = hour % 12 || 12;
     return `${String(displayHour).padStart(2, '0')}:${minute} ${suffix}`;
   };
@@ -93,7 +93,7 @@ export const DoctorSchedulePage: React.FC = () => {
       });
       setDiagnosisDrafts(nextDiagnosis);
     } catch (error) {
-      console.error('Failed to fetch doctor schedule', error);
+      console.error('Không tải được lịch khám bác sĩ', error);
       showToast('Không tải được lịch khám hôm nay.', 'error');
     } finally {
       setLoading(false);
@@ -107,7 +107,7 @@ export const DoctorSchedulePage: React.FC = () => {
         setDoctorId(currentDoctor.doctorId);
         setDoctorReady(true);
       } catch (error) {
-        console.error('Failed to resolve doctor profile', error);
+        console.error('Không thể xác định hồ sơ bác sĩ', error);
         showToast('Không xác định được hồ sơ bác sĩ.', 'error');
         setDoctorReady(true);
         setLoading(false);
@@ -153,15 +153,15 @@ export const DoctorSchedulePage: React.FC = () => {
         onClose={() => setToast((prev) => ({ ...prev, show: false }))}
       />
       <div className="mx-auto font-manrope" style={{ maxWidth: '1400px' }}>
-        {/* Date & Filters Header */}
+        {/* Tiêu đề ngày & bộ lọc */}
         <section className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 bg-white p-4 rounded-4 shadow-sm border-0 mb-4">
           <div>
-            <h3 className="fw-bolder font-manrope mb-3" style={{ color: '#001835' }}>Daily Schedule</h3>
+            <h3 className="fw-bolder font-manrope mb-3" style={{ color: '#001835' }}>Lịch làm việc trong ngày</h3>
             <div className="d-flex align-items-center gap-3">
               <div className="d-flex align-items-center gap-2 bg-light px-4 py-2 rounded-3">
                 <i className="bi bi-calendar-event fs-5" style={{ color: '#006a6a' }}></i>
                 <span className="fw-bolder fs-5" style={{ color: '#001835' }}>
-                  {new Date().toLocaleDateString('en-US', {
+                  {new Date().toLocaleDateString('vi-VN', {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric',
@@ -173,18 +173,18 @@ export const DoctorSchedulePage: React.FC = () => {
           {!doctorId && <span className="text-danger fw-semibold">Không tìm thấy phiên đăng nhập bác sĩ.</span>}
         </section>
 
-        {/* Table Section */}
+        {/* Phần bảng dữ liệu */}
         <section className="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr>
-                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Time</th>
-                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Patient Name</th>
-                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Service/Type</th>
-                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Diagnosis</th>
-                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Status</th>
-                  <th className="px-4 py-3 text-end text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Actions</th>
+                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Giờ</th>
+                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Tên bệnh nhân</th>
+                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Dịch vụ/Loại</th>
+                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Chẩn đoán</th>
+                  <th className="px-4 py-3 text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Trạng thái</th>
+                  <th className="px-4 py-3 text-end text-muted text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '1px' }}>Hành động</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
@@ -220,7 +220,7 @@ export const DoctorSchedulePage: React.FC = () => {
                           <span className="fw-bold text-dark">{item.patientName}</span>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="badge bg-light text-muted border rounded-pill px-3 py-2 fw-bold">{item.serviceType || 'Consultation'}</span>
+                          <span className="badge bg-light text-muted border rounded-pill px-3 py-2 fw-bold">{item.serviceType || 'Khám bệnh'}</span>
                         </td>
                         <td className="px-4 py-4" style={{ minWidth: '280px' }}>
                           <textarea
@@ -252,19 +252,19 @@ export const DoctorSchedulePage: React.FC = () => {
                             style={{ backgroundColor: '#006a6a' }}
                             disabled={Boolean(rowSaving[item.id]) || item.status === 'COMPLETED'}
                             onClick={() => {
-                              // open modal to input diagnosis and confirm completion
+                              // mở modal để nhập chẩn đoán và xác nhận hoàn tất
                               setModalAppointmentId(item.id);
                               setModalDiagnosis(diagnosisDrafts[item.id] ?? '');
                               setShowModal(true);
                             }}
                           >
-                            {rowSaving[item.id] ? 'Saving...' : item.status === 'COMPLETED' ? 'Completed' : 'Complete'}
+                            {rowSaving[item.id] ? 'Đang lưu...' : item.status === 'COMPLETED' ? 'Đã hoàn tất' : 'Hoàn tất'}
                           </button>
                         </td>
                       </tr>
                     );
                   })}
-                {/* Diagnosis modal */}
+                {/* Modal chẩn đoán */}
                 {showModal && (
                   <>
                     <div className="modal-backdrop show" style={{ position: 'fixed', inset: 0, zIndex: 1050 }} />
@@ -272,11 +272,11 @@ export const DoctorSchedulePage: React.FC = () => {
                       <div className="modal-dialog modal-dialog-centered" role="document">
                         <div className="modal-content">
                           <div className="modal-header">
-                            <h5 className="modal-title">Complete Appointment</h5>
-                            <button type="button" className="btn-close" aria-label="Close" onClick={() => setShowModal(false)}></button>
+                            <h5 className="modal-title">Hoàn tất lịch khám</h5>
+                            <button type="button" className="btn-close" aria-label="Đóng" onClick={() => setShowModal(false)}></button>
                           </div>
                           <div className="modal-body">
-                            <label className="form-label fw-semibold">Diagnosis</label>
+                            <label className="form-label fw-semibold">Chẩn đoán</label>
                             <textarea
                               className="form-control"
                               rows={5}
@@ -286,8 +286,8 @@ export const DoctorSchedulePage: React.FC = () => {
                             />
                           </div>
                           <div className="modal-footer">
-                            <button type="button" className="btn btn-light" onClick={() => setShowModal(false)}>Cancel</button>
-                            <button type="button" className="btn btn-sm fw-bold text-white" style={{ backgroundColor: '#006a6a' }} onClick={handleModalConfirm}>Done</button>
+                            <button type="button" className="btn btn-light" onClick={() => setShowModal(false)}>Hủy</button>
+                            <button type="button" className="btn btn-sm fw-bold text-white" style={{ backgroundColor: '#006a6a' }} onClick={handleModalConfirm}>Xong</button>
                           </div>
                         </div>
                       </div>
@@ -299,7 +299,7 @@ export const DoctorSchedulePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Quick Stats */}
+        {/* Thống kê nhanh */}
         <section className="row g-4">
           <div className="col-md-4">
             <div className="card shadow-sm rounded-4 p-4 d-flex flex-row align-items-center gap-4 bg-white border-start border-4" style={{ borderColor: '#001835' }}>
@@ -307,8 +307,8 @@ export const DoctorSchedulePage: React.FC = () => {
                 <i className="bi bi-people-fill fs-3" style={{ color: '#001835' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Remaining</p>
-                <h3 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{remainingCount} Patients</h3>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Còn lại</p>
+                <h3 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{remainingCount} Bệnh nhân</h3>
               </div>
             </div>
           </div>
@@ -318,8 +318,8 @@ export const DoctorSchedulePage: React.FC = () => {
                 <i className="bi bi-check-circle-fill fs-3" style={{ color: '#006a6a' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Completed</p>
-                <h3 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{completedCount} Done</h3>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Đã hoàn tất</p>
+                <h3 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>{completedCount} Ca</h3>
               </div>
             </div>
           </div>
@@ -329,8 +329,8 @@ export const DoctorSchedulePage: React.FC = () => {
                 <i className="bi bi-stopwatch-fill fs-3" style={{ color: '#455f87' }}></i>
               </div>
               <div>
-                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Avg. Time</p>
-                <h3 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>15 mins</h3>
+                <p className="text-muted fw-bold mb-1 text-uppercase" style={{ fontSize: '11px', letterSpacing: '1px' }}>Thời gian TB</p>
+                <h3 className="fw-bolder mb-0 font-manrope" style={{ color: '#001835' }}>15 phút</h3>
               </div>
             </div>
           </div>
