@@ -53,6 +53,7 @@ public class SecurityConfig {
                                                                 "/swagger-ui.html",
                                                                 "/api/auth/**",
                                                                 "/api/public/**",
+                                                                "/api/v1/ai/**",
                                                                 "/actuator/**"
 
                                                 ).permitAll()

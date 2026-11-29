@@ -14,16 +14,16 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DoctorScheduleRequest {
-    @NotNull(message = "Doctor ID is required")
-    @Min(value = 1, message = "Please select a valid doctor")
+    @NotNull(message = "ID bác sĩ là bắt buộc")
+    @Min(value = 1, message = "Vui lòng chọn bác sĩ hợp lệ")
     Integer doctorId;
 
-    @NotNull(message = "Date is required")
+    @NotNull(message = "Ngày làm việc là bắt buộc")
     LocalDate date;
 
-    @NotNull(message = "Start time is required")
+    @NotNull(message = "Giờ bắt đầu là bắt buộc")
     LocalTime startTime;
 
-    @NotNull(message = "End time is required")
+    @NotNull(message = "Giờ kết thúc là bắt buộc")
     LocalTime endTime;
 }

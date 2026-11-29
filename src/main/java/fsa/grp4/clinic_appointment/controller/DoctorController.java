@@ -39,7 +39,7 @@ public class DoctorController {
     public ResponseEntity<DoctorMeResponse> getCurrentDoctor() {
         String username = SecurityConstants.getAuthenticatedUsername();
         Doctor doctor = doctorRepository.findByUserUsername(username)
-                .orElseThrow(() -> new NotFoundException("Doctor profile not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy hồ sơ bác sĩ"));
 
         return ResponseEntity.ok(new DoctorMeResponse(
                 doctor.getId(),

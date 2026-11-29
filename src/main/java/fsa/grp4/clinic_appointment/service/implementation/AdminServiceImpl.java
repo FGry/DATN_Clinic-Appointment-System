@@ -73,10 +73,10 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public SpecialtyResponse createSpecialty(SpecialtyRequest specialtyRequest) {
         if (specialtyRequest == null) {
-            throw new IllegalArgumentException("Specialty request cannot be null");
+            throw new IllegalArgumentException("Yêu cầu chuyên khoa không được để trống");
         }
         if (specialtyDAO.existsByName(specialtyRequest.getName())) {
-            throw new ConflictException("Specialty name already exists");
+            throw new ConflictException("Tên chuyên khoa đã tồn tại");
         }
         Specialty specialty = specialtyMapper.toEntity(specialtyRequest);
         specialty.setId(0);
@@ -87,19 +87,19 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public SpecialtyResponse updateSpecialty(int id, SpecialtyRequest specialtyRequest) {
         if (specialtyRequest == null) {
-            throw new IllegalArgumentException("Specialty request cannot be null");
+            throw new IllegalArgumentException("Yêu cầu chuyên khoa không được để trống");
         }
 
         Optional<Specialty> optionalSpecialty = specialtyDAO.findById(id);
         if (optionalSpecialty.isEmpty()) {
-            throw new NotFoundException("Specialty not found with id: " + id);
+            throw new NotFoundException("Không tìm thấy chuyên khoa với id: " + id);
         }
 
         Specialty existingSpecialty = optionalSpecialty.get();
 
         if (!existingSpecialty.getName().equalsIgnoreCase(specialtyRequest.getName()) &&
                 specialtyDAO.existsByName(specialtyRequest.getName())) {
-            throw new ConflictException("Specialty name already exists");
+            throw new ConflictException("Tên chuyên khoa đã tồn tại");
         }
 
         existingSpecialty.setName(specialtyRequest.getName());
@@ -113,7 +113,7 @@ public class AdminServiceImpl implements IAdminService {
     public void deleteSpecialty(int id) {
         Optional<Specialty> optionalSpecialty = specialtyDAO.findById(id);
         if (optionalSpecialty.isEmpty()) {
-            throw new NotFoundException("Specialty not found with id: " + id);
+            throw new NotFoundException("Không tìm thấy chuyên khoa với id: " + id);
         }
         specialtyDAO.deleteById(id);
     }
@@ -126,11 +126,11 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public ReceptionistResponse createReceptionist(ReceptionistRequest request) {
         if (request == null) {
-            throw new IllegalArgumentException("Receptionist request cannot be null");
+            throw new IllegalArgumentException("Yêu cầu tạo lễ tân không được để trống");
         }
         Optional<User> optionalUser = userDAO.findByUserName(request.getUsername());
         if (optionalUser.isPresent()) {
-            throw new ConflictException("Receptionist username already exists");
+            throw new ConflictException("Tên đăng nhập của lễ tân đã tồn tại");
         }
 
         User user = receptionistMapper.toEntity(request);
@@ -144,12 +144,12 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public ReceptionistResponse updateReceptionist(int id, ReceptionistRequest request) {
         if (receptionistMapper == null) {
-            throw new IllegalArgumentException("Receptionist request cannot be null");
+            throw new IllegalArgumentException("Yêu cầu cập nhật lễ tân không được để trống");
         }
 
         Optional<User> optionalUser = userDAO.getById(id);
         if (optionalUser.isEmpty()) {
-            throw new NotFoundException("Receptionist not found with id: " + id);
+            throw new NotFoundException("Không tìm thấy lễ tân với id: " + id);
         }
 
         User existingUser = optionalUser.get();
@@ -167,7 +167,7 @@ public class AdminServiceImpl implements IAdminService {
     public void deleteReceptionist(String username) {
         Optional<User> optionalUser = userDAO.findByUserName(username);
         if (optionalUser.isEmpty()) {
-            throw new NotFoundException("Receptionist not found with id: " + username);
+            throw new NotFoundException("Không tìm thấy lễ tân với id: " + username);
         }
         userDAO.deleteByUserName(username);
     }
@@ -183,7 +183,7 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public AdminDoctorResponse createDoctor(AdminDoctorRequest request) {
         if (iUserRepository.existsByEmail(request.getEmail())) {
-            throw new ConflictException("Email already exists");
+            throw new ConflictException("Email đã tồn tại");
         }
 
 
@@ -200,7 +200,7 @@ public class AdminServiceImpl implements IAdminService {
         user = iUserRepository.add(user);
 
         Specialty specialty = specialtyDAO.findById(request.getSpecialtyId())
-                .orElseThrow(() -> new NotFoundException("Specialty not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy chuyên khoa"));
 
         Doctor doctor = Doctor.builder()
                 .user(user)
@@ -217,7 +217,7 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public AdminDoctorResponse updateDoctor(int id, AdminDoctorRequest request) {
         Doctor existingDoctor = iDoctorRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Doctor not found with id: " + id));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ với id: " + id));
 
         User user = existingDoctor.getUser();
         user.setFullName(request.getFullName());
@@ -228,7 +228,7 @@ public class AdminServiceImpl implements IAdminService {
 
         if (existingDoctor.getSpecialty().getId() != request.getSpecialtyId()) {
             Specialty specialty = specialtyDAO.findById(request.getSpecialtyId())
-                    .orElseThrow(() -> new NotFoundException("Specialty not found"));
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy chuyên khoa"));
             existingDoctor.setSpecialty(specialty);
         }
         existingDoctor.setFee(request.getFee());
@@ -241,7 +241,7 @@ public class AdminServiceImpl implements IAdminService {
     @Override
     public void deleteDoctor(int id) {
         Doctor doctor = iDoctorRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Doctor not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ"));
         iUserRepository.delete(doctor.getUser());
     }
 
@@ -252,15 +252,16 @@ public class AdminServiceImpl implements IAdminService {
                 .map(adminDoctorMapper::toResponse)
                 .toList();
     }
+
     @Override
     public UserResponse updatePatient(int id, PatientRequest request) {
         if (receptionistMapper == null) {
-            throw new IllegalArgumentException("Patient request cannot be null");
+            throw new IllegalArgumentException("Yêu cầu cập nhật bệnh nhân không được để trống");
         }
 
         Optional<User> optionalUser = userDAO.getById(id);
         if (optionalUser.isEmpty()) {
-            throw new NotFoundException("Patient not found with id: " + id);
+            throw new NotFoundException("Không tìm thấy bệnh nhân với id: " + id);
         }
 
         User existingUser = optionalUser.get();
@@ -276,7 +277,7 @@ public class AdminServiceImpl implements IAdminService {
     public void deletePatient(String username) {
         Optional<User> optionalUser = userDAO.findByUserName(username);
         if (optionalUser.isEmpty()) {
-            throw new NotFoundException("Patient not found with id: " + username);
+            throw new NotFoundException("Không tìm thấy bệnh nhân với id: " + username);
         }
         userDAO.deleteByUserName(username);
     }

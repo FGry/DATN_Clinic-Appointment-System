@@ -24,7 +24,7 @@ public class EmailService {
     public void sendAppointmentConfirmedEmail(Appointment appointment) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(appointment.getPatient().getEmail());
-        message.setSubject("Appointment confirmed");
+        message.setSubject("Lịch khám đã được xác nhận");
         message.setText(buildAppointmentConfirmedEmailBody(appointment));
 
         mailSender.send(message);
@@ -32,17 +32,17 @@ public class EmailService {
 
     private String buildAppointmentConfirmedEmailBody(Appointment appointment) {
         return String.format("""
-                Dear %s,
+                Kính gửi %s,
 
-                Your appointment has been confirmed.
+                Lịch khám của bạn đã được xác nhận.
 
-                Doctor: %s
-                Specialty: %s
-                Date: %s
-                Time: %s
-                Reason: %s
+                Bác sĩ: %s
+                Chuyên khoa: %s
+                Ngày khám: %s
+                Giờ khám: %s
+                Lý do khám: %s
 
-                Please arrive on time. Thank you for using our clinic appointment service.
+                Vui lòng đến đúng giờ. Cảm ơn bạn đã sử dụng dịch vụ đặt lịch khám của phòng khám.
                 """,
                 appointment.getPatient().getFullName(),
                 appointment.getDoctor().getUser().getFullName(),
@@ -50,7 +50,7 @@ public class EmailService {
                 appointment.getAppointmentDate(),
                 appointment.getAppointmentTime(),
                 appointment.getReason() == null || appointment.getReason().isBlank()
-                        ? "N/A"
+                        ? "Không có"
                         : appointment.getReason());
     }
 }

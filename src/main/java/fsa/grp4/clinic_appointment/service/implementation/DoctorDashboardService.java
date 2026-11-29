@@ -60,12 +60,12 @@ public class DoctorDashboardService {
                 .findByDoctorIdAndAppointmentDateOrderByAppointmentTimeAsc(doctorId, today);
 
         return appointments.stream().map(app -> {
-            int age = 30; //fake
+            int age = 30; // giả lập
 
             return DoctorPatientListResponse.builder()
                     .time(app.getAppointmentTime())
                 .patientName(app.getPatient().getFullName())
-                .gender(app.getPatient().isGender() ? "Male" : "Female")
+                .gender(app.getPatient().isGender() ? "Nam" : "Nữ")
                 .age(age)
                     .status(app.getStatus().name())
                 .build();
@@ -79,18 +79,18 @@ public class DoctorDashboardService {
             DoctorAppointmentStatusUpdateRequest request
     ) {
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new NotFoundException("Appointment not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch khám"));
 
         if (appointment.getDoctor().getId() != doctorId) {
-            throw new NotFoundException("Appointment not found for this doctor");
+            throw new NotFoundException("Không tìm thấy lịch khám của bác sĩ này");
         }
 
         if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
-            throw new ConflictException("Completed appointment cannot be modified");
+            throw new ConflictException("Lịch khám đã hoàn thành, không thể chỉnh sửa");
         }
 
         if (request.getStatus() != AppointmentStatus.COMPLETED) {
-            throw new IllegalArgumentException("Doctor can only mark appointment as COMPLETED");
+            throw new IllegalArgumentException("Bác sĩ chỉ có thể đánh dấu lịch khám là HOÀN THÀNH");
         }
 
         String incomingDiagnosis = request.getDiagnosis();
@@ -101,7 +101,7 @@ public class DoctorDashboardService {
 
         String diagnosisForCompletion = appointment.getDiagnosis();
         if (diagnosisForCompletion == null || diagnosisForCompletion.trim().isEmpty()) {
-            throw new IllegalArgumentException("Diagnosis is required before completing appointment");
+            throw new IllegalArgumentException("Cần nhập chuẩn đoán trước khi hoàn thành lịch khám");
         }
 
         appointment.setStatus(request.getStatus());

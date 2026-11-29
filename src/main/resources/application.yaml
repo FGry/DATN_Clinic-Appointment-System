@@ -70,3 +70,13 @@ internal:
   api:
     base-url: ${INTERNAL_API_BASE_URL:http://localhost:8080}
     admin-token: ${INTERNAL_ADMIN_TOKEN:}
+
+
+gemini:
+  api:
+    key: ${GEMINI_API_KEY:AQ.Ab8RN6IBISWU1A3hBn5O2VuaKjJ2IbhFSyHtA8HeljVkMePriA}
+    # gemini-3.8-flash: model mới nhất được Google khuyến nghị (2026)
+    url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent
+  timeout:
+    connect: 10000   # 10 giây connect timeout
+    read: 60000      # 60 giây read timeout (Gemini cold-start có thể mất 30-50s)

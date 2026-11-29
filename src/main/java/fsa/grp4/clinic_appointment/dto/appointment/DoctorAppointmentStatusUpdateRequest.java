@@ -16,9 +16,9 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DoctorAppointmentStatusUpdateRequest {
-    @NotNull(message = "Status is required")
+    @NotNull(message = "Trạng thái là bắt buộc")
     AppointmentStatus status;
 
-    @Size(max = 2000, message = "Diagnosis must not exceed 2000 characters")
+    @Size(max = 2000, message = "Chẩn đoán không được vượt quá 2000 ký tự")
     String diagnosis;
 }

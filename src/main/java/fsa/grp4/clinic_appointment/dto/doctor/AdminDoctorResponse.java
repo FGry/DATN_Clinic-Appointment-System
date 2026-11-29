@@ -18,13 +18,13 @@ public class AdminDoctorResponse {
     int userId;
     int specialtyId;
 
-    //User
+    // Thông tin tài khoản người dùng
     String fullName;
     String email;
     String phone;
     boolean gender;
 
-    //Doctor
+    // Thông tin bác sĩ
     String specialtyName;
     BigDecimal fee;
     String experience;

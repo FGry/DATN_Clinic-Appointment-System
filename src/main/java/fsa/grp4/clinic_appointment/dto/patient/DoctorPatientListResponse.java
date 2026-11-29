@@ -13,6 +13,6 @@ public class DoctorPatientListResponse {
     LocalTime time;
     String patientName;
     String gender;
-    int age; //fake
+    int age; // tạm thời (chưa tính từ ngày sinh)
     String status;
 }

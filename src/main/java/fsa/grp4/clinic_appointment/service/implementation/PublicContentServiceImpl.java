@@ -108,7 +108,7 @@ public class PublicContentServiceImpl implements IPublicContentService {
                 return response.getBody();
             }
         } catch (RestClientException exception) {
-            LOGGER.warn("Falling back to admin service for path {}: {}", path, exception.getMessage());
+            LOGGER.warn("Chuyển sang dịch vụ admin cho đường dẫn {}: {}", path, exception.getMessage());
         }
 
         return fallbackSupplier.get();

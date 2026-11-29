@@ -17,14 +17,14 @@ public class AppointmentRequest {
     Integer patientId;
     String patientName;
 
-    @NotNull(message = "Doctor ID is required")
-    @Min(value = 1, message = "Please select a valid doctor")
+    @NotNull(message = "ID bác sĩ là bắt buộc")
+    @Min(value = 1, message = "Vui lòng chọn bác sĩ hợp lệ")
     Integer doctorId;
 
-    @NotNull(message = "Appointment date is required")
+    @NotNull(message = "Ngày hẹn là bắt buộc")
     LocalDate appointmentDate;
 
-    @NotNull(message = "Appointment time is required")
+    @NotNull(message = "Giờ hẹn là bắt buộc")
     LocalTime appointmentTime;
 
     String reason;

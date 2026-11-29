@@ -41,10 +41,10 @@ public class ReceptionistServiceImpl implements IReceptionistService {
     @org.springframework.transaction.annotation.Transactional
     public DoctorScheduleResponse createSchedule(DoctorScheduleRequest request) {
         Doctor doctor = doctorRepository.findById(request.getDoctorId())
-                .orElseThrow(() -> new NotFoundException("Doctor not found with ID: " + request.getDoctorId()));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ với ID: " + request.getDoctorId()));
 
         if (doctorRepository.findScheduleByDoctorIdAndDate(request.getDoctorId(), request.getDate()).isPresent()) {
-            throw new ConflictException("Schedule for this date already exists");
+            throw new ConflictException("Lịch làm việc cho ngày này đã tồn tại");
         }
 
         DoctorSchedule schedule = DoctorSchedule.builder()
@@ -55,11 +55,11 @@ public class ReceptionistServiceImpl implements IReceptionistService {
                 .build();
         schedule.setIsActive(true);
 
-        // Save the schedule directly to ensure ID is generated and returned
+        // Lưu lịch làm việc để đảm bảo ID được tạo và trả về
         doctor.getSchedules().add(schedule);
         doctorRepository.save(doctor);
         
-        // Find the saved schedule in the list to get its ID
+        // Tìm lịch vừa lưu trong danh sách để lấy ID
         DoctorSchedule savedSchedule = doctor.getSchedules().stream()
                 .filter(s -> s.getDate().equals(schedule.getDate()) && s.getStartTime().equals(schedule.getStartTime()))
                 .findFirst()
@@ -72,12 +72,12 @@ public class ReceptionistServiceImpl implements IReceptionistService {
     @org.springframework.transaction.annotation.Transactional
     public DoctorScheduleResponse updateSchedule(int id, DoctorScheduleRequest request) {
         Doctor doctor = doctorRepository.findByScheduleId(id)
-                .orElseThrow(() -> new NotFoundException("Schedule not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch làm việc"));
 
         DoctorSchedule schedule = doctor.getSchedules().stream()
                 .filter(s -> s.getId() == id)
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Schedule not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch làm việc"));
 
         schedule.setDate(request.getDate());
         schedule.setStartTime(request.getStartTime());
@@ -112,7 +112,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
     @org.springframework.transaction.annotation.Transactional
     public void deleteSchedule(int id) {
         if (!doctorRepository.findScheduleById(id).isPresent()) {
-            throw new NotFoundException("Schedule not found");
+            throw new NotFoundException("Không tìm thấy lịch làm việc");
         }
         doctorRepository.deleteScheduleById(id);
     }
@@ -120,7 +120,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public AppointmentResponse createAppointment(AppointmentRequest request) {
-        // 1. Check if slot is already taken
+        // 1. Kiểm tra xem khung giờ đã được đặt chưa
         if (appointmentRepository.existsActiveSlot(
                 request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime())) {
             throw new ConflictException("Ca này đã có lịch, vui lòng chọn ca khác");
@@ -129,9 +129,9 @@ public class ReceptionistServiceImpl implements IReceptionistService {
         User patient;
         if (request.getPatientId() != null && request.getPatientId() > 0) {
             patient = userRepository.getById(request.getPatientId())
-                    .orElseThrow(() -> new NotFoundException("Patient not found"));
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy bệnh nhân"));
         } else {
-            // Create new walk-in patient
+            // Tạo bệnh nhân vãng lai mới
             String timestamp = String.valueOf(System.currentTimeMillis());
             patient = User.builder()
                     .fullName(request.getPatientName())
@@ -143,7 +143,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
         }
 
         Doctor doctor = doctorRepository.findById(request.getDoctorId())
-                .orElseThrow(() -> new NotFoundException("Doctor not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ"));
 
         Appointment appointment = Appointment.builder()
                 .patient(patient)
@@ -161,7 +161,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
     @Override
     public AppointmentResponse updateAppointmentStatus(int appointmentId, AppointmentStatusRequest request) {
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new NotFoundException("Appointment not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch khám"));
 
         AppointmentStatus currentStatus = appointment.getStatus();
         appointment.setStatus(request.getStatus());
@@ -186,7 +186,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
                 appointments = appointmentRepository.findByStatus(AppointmentStatus.PENDING);
             }
         } catch (Exception e) {
-            log.error("Error fetching appointments: {}", e.getMessage());
+            log.error("Lỗi khi lấy danh sách lịch khám: {}", e.getMessage());
             appointments = appointmentRepository.findByStatus(AppointmentStatus.PENDING);
         }
         return appointments.stream()
@@ -224,7 +224,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
     private void sendAppointmentConfirmedEmail(Appointment appointment) {
         String patientEmail = appointment.getPatient().getEmail();
         if (patientEmail == null || patientEmail.isBlank()) {
-            log.warn("Appointment confirmation email skipped because patient email is empty. appointmentId={}",
+            log.warn("Bỏ qua gửi email xác nhận lịch khám vì email bệnh nhân trống. appointmentId={}",
                     appointment.getId());
             return;
         }
@@ -232,7 +232,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
         try {
             emailService.sendAppointmentConfirmedEmail(appointment);
         } catch (Exception e) {
-            log.error("Failed to send appointment confirmation email. appointmentId={}, email={}",
+            log.error("Gửi email xác nhận lịch khám thất bại. appointmentId={}, email={}",
                     appointment.getId(), patientEmail, e);
         }
     }

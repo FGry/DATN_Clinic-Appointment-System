@@ -57,7 +57,7 @@ public class Doctor extends BaseEntity {
     @Column(columnDefinition = "text")
     String experience;
 
-    @Column(columnDefinition = "ava_url")
+    @Column(name = "ava_url", columnDefinition = "text")
     String avaUrl;
 
     @Builder.Default

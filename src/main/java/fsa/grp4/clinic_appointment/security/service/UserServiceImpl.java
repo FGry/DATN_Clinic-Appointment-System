@@ -52,12 +52,12 @@ public class UserServiceImpl implements IUserService {
     public RegistrationResponse registration(RegistrationRequest registrationRequest) {
         Optional<User> u = userDAO.existsByPhoneNumber(registrationRequest.getPhone());
         if (u.isPresent()) {
-            throw new ConflictException("Phone number already exists");
+            throw new ConflictException("Số điện thoại đã tồn tại");
         }
 
         Optional<User> u1 = userDAO.getByEmail(registrationRequest.getEmail());
         if (registrationRequest.getEmail() != null && u1.isPresent()) {
-            throw new ConflictException("Phone number already exists");
+            throw new ConflictException("Email đã tồn tại");
         }
 
         User user = User.builder()
@@ -74,7 +74,7 @@ public class UserServiceImpl implements IUserService {
         user.setIsActive(true);
         userDAO.add(user);
 
-        return new RegistrationResponse("Registration successful! " + user.getUsername());
+        return new RegistrationResponse("Đăng ký thành công! " + user.getUsername());
     }
 
     private String buildFullName(RegistrationRequest registrationRequest) {

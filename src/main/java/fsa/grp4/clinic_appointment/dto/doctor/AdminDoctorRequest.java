@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AdminDoctorRequest {
-    //User
+    // Thông tin tài khoản người dùng
     String fullName;
     String email;
     String phone;
@@ -21,7 +21,7 @@ public class AdminDoctorRequest {
     boolean gender;
     String password;
 
-    //Doctor
+    // Thông tin bác sĩ
     int specialtyId;
     BigDecimal fee;
     String experience;

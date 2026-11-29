@@ -56,12 +56,12 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     public AppointmentResponse createMyAppointment(AppointmentRequest request) {
         if (appointmentRepository.existsActiveSlot(
                 request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime())) {
-            throw new ConflictException("This time slot is already booked. Please choose another time.");
+            throw new ConflictException("Khung giờ này đã được đặt. Vui lòng chọn thời gian khác.");
         }
 
         User patient = getAuthenticatedPatient();
         Doctor doctor = doctorRepository.findById(request.getDoctorId())
-                .orElseThrow(() -> new NotFoundException("Doctor not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ"));
 
         Appointment appointment = Appointment.builder()
                 .patient(patient)
@@ -80,15 +80,15 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     public AppointmentResponse rescheduleMyAppointment(int appointmentId, AppointmentRequest request) {
         Appointment appointment = getOwnedAppointment(appointmentId);
         if (appointment.getStatus() == AppointmentStatus.CANCELLED || appointment.getStatus() == AppointmentStatus.COMPLETED) {
-            throw new ConflictException("This appointment can no longer be rescheduled.");
+            throw new ConflictException("Lịch khám này không thể đặt lại.");
         }
         if (appointmentRepository.existsActiveSlotForAnotherAppointment(
                 appointmentId, request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime())) {
-            throw new ConflictException("This time slot is already booked. Please choose another time.");
+            throw new ConflictException("Khung giờ này đã được đặt. Vui lòng chọn thời gian khác.");
         }
 
         Doctor doctor = doctorRepository.findById(request.getDoctorId())
-                .orElseThrow(() -> new NotFoundException("Doctor not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ"));
 
         appointment.setDoctor(doctor);
         appointment.setAppointmentDate(request.getAppointmentDate());
@@ -104,7 +104,7 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     public AppointmentResponse cancelMyAppointment(int appointmentId) {
         Appointment appointment = getOwnedAppointment(appointmentId);
         if (appointment.getStatus() == AppointmentStatus.COMPLETED) {
-            throw new ConflictException("Completed appointments cannot be cancelled.");
+            throw new ConflictException("Lịch khám đã hoàn thành, không thể hủy.");
         }
 
         appointment.setStatus(AppointmentStatus.CANCELLED);
@@ -129,10 +129,10 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     private Appointment getOwnedAppointment(int appointmentId) {
         User patient = getAuthenticatedPatient();
         Appointment appointment = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new NotFoundException("Appointment not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lịch khám"));
 
         if (appointment.getPatient().getId() != patient.getId()) {
-            throw new NotFoundException("Appointment not found");
+            throw new NotFoundException("Không tìm thấy lịch khám");
         }
         return appointment;
     }
@@ -140,7 +140,7 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     private User getAuthenticatedPatient() {
         String username = SecurityConstants.getAuthenticatedUsername();
         return userRepository.getByUsername(username)
-                .orElseThrow(() -> new NotFoundException("Patient not found"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bệnh nhân"));
     }
 
     private AppointmentResponse mapToAppointmentResponse(Appointment appointment) {

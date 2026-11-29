@@ -21,7 +21,7 @@ public class ReceptionistController {
 
     private final IReceptionistService receptionistService;
 
-    // Schedule endpoints
+    // Endpoint quản lý lịch làm việc
     @PostMapping("/schedules")
     @ResponseStatus(HttpStatus.CREATED)
     public DoctorScheduleResponse createSchedule(@Valid @RequestBody DoctorScheduleRequest request) {
@@ -58,7 +58,7 @@ public class ReceptionistController {
         receptionistService.deleteSchedule(id);
     }
 
-    // Appointment endpoints
+    // Endpoint quản lý cuộc hẹn
     @PostMapping("/appointments")
     @ResponseStatus(HttpStatus.CREATED)
     public AppointmentResponse createAppointment(@Valid @RequestBody AppointmentRequest request) {

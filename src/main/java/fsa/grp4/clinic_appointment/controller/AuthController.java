@@ -45,7 +45,7 @@ public class AuthController {
 
         ApiSuccessResponse<RegistrationResponse> response =
                 ApiSuccessResponse.<RegistrationResponse>builder()
-                        .message("Registration successfully")
+                        .message("Đăng ký thành công")
                         .statusCode(HttpStatus.OK.value())
                         .status(HttpStatus.OK.name())
                         .timestamp(LocalDateTime.now())
@@ -64,7 +64,7 @@ public class AuthController {
 
         ApiSuccessResponse<LoginResponse> response =
                 ApiSuccessResponse.<LoginResponse>builder()
-                        .message("Login successfully")
+                        .message("Đăng nhập thành công")
                         .statusCode(HttpStatus.OK.value())
                         .status(HttpStatus.OK.name())
                         .timestamp(LocalDateTime.now())
@@ -83,7 +83,7 @@ public class AuthController {
 
         ApiSuccessResponse<LoginResponse> response =
                 ApiSuccessResponse.<LoginResponse>builder()
-                        .message("Login with Google successfully")
+                        .message("Đăng nhập bằng Google thành công")
                         .statusCode(HttpStatus.OK.value())
                         .status(HttpStatus.OK.name())
                         .timestamp(LocalDateTime.now())
@@ -104,7 +104,7 @@ public class AuthController {
 
         ApiSuccessResponse<LoginResponse> response =
                 ApiSuccessResponse.<LoginResponse>builder()
-                        .message("Refresh token successfully")
+                        .message("Làm mới token thành công")
                         .statusCode(HttpStatus.OK.value())
                         .status(HttpStatus.OK.name())
                         .timestamp(LocalDateTime.now())
@@ -125,7 +125,7 @@ public class AuthController {
 
         ApiSuccessResponse<LogoutResponse> response =
                 ApiSuccessResponse.<LogoutResponse>builder()
-                        .message("Logout successfully")
+                        .message("Đăng xuất thành công")
                         .statusCode(HttpStatus.OK.value())
                         .status(HttpStatus.OK.name())
                         .timestamp(LocalDateTime.now())
@@ -185,7 +185,7 @@ public class AuthController {
             return refreshTokenCookie;
         }
 
-        throw new IllegalArgumentException("Refresh token is required");
+        throw new IllegalArgumentException("Refresh token là bắt buộc");
     }
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
