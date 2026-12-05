@@ -32,6 +32,8 @@ export interface AppointmentResponse {
   appointmentDate: string;
   appointmentTime: string;
   reason: string;
+  diagnosis?: string | null;
+  prescription?: string | null;
   status: 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELED' | 'COMPLETED';
 }
 

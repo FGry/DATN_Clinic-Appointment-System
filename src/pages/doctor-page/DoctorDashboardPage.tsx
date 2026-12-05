@@ -4,6 +4,7 @@ import { DoctorLayout } from '../../components/layout/DoctorLayout';
 import { authService } from '../../services/authService';
 import { doctorService, type DoctorAppointmentResponse, type DoctorDashboardStats } from '../../services/doctorService';
 import { ToastNotification, type ToastType } from '../../components/common/ToastNotification';
+import { formatDisplayDate, getLocalDateString } from '../../utils/dateUtils';
 
 export const DoctorDashboardPage: React.FC = () => {
   const session = authService.getSession();
@@ -50,10 +51,17 @@ export const DoctorDashboardPage: React.FC = () => {
         setLoading(true);
         const [statsData, scheduleData] = await Promise.all([
           doctorService.getDashboardStats(doctorId),
-          doctorService.getTodaySchedule(doctorId),
+          doctorService.getSchedule(doctorId, { all: true }),
         ]);
+        const todayStr = getLocalDateString();
+        const upcoming = scheduleData.filter(
+          (item) =>
+            (!item.appointmentDate || item.appointmentDate >= todayStr) &&
+            item.status !== 'CANCELLED' &&
+            item.status !== 'REJECTED',
+        );
         setStats(statsData);
-        setSchedule(scheduleData);
+        setSchedule(upcoming);
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Không thể tải tổng quan bác sĩ';
         setError(message);
@@ -162,7 +170,10 @@ export const DoctorDashboardPage: React.FC = () => {
                             <span className="fw-bold" style={{ color: '#001835' }}>{item.patientName}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-muted small fw-medium">{formatTime(item.time)}</td>
+                        <td className="px-4 py-4 text-muted small fw-medium">
+                          {item.appointmentDate ? `${formatDisplayDate(item.appointmentDate)} · ` : ''}
+                          {formatTime(item.time)}
+                        </td>
                         <td className="px-4 py-4"><span className="badge rounded-pill px-3 py-2 fw-bold" style={{ backgroundColor: item.status === 'COMPLETED' ? '#e6f4f4' : '#f0f0f9', color: item.status === 'COMPLETED' ? '#006a6a' : '#001835' }}>{item.status}</span></td>
                         <td className="px-4 py-4 text-end"><Link to="/doctor/schedule" className="btn btn-link text-muted p-0"><i className="bi bi-three-dots-vertical"></i></Link></td>
                       </tr>
@@ -188,6 +199,9 @@ export const DoctorDashboardPage: React.FC = () => {
                     <div className="grow">
                       <p className="fw-bold mb-1" style={{ color: '#001835' }}>{item.serviceType || 'Khám tổng quát'}</p>
                       <small className="text-muted d-block"><i className="bi bi-person me-1"></i>{item.patientName}</small>
+                      {item.appointmentDate && (
+                        <small className="text-muted d-block"><i className="bi bi-calendar3 me-1"></i>{formatDisplayDate(item.appointmentDate)}</small>
+                      )}
                     </div>
                     <i className="bi bi-chevron-right text-muted mt-2"></i>
                   </div>

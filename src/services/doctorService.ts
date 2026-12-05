@@ -12,6 +12,8 @@ export interface DoctorAppointmentResponse {
   patientName: string;
   serviceType: string;
   diagnosis: string | null;
+  prescription: string | null;
+  appointmentDate?: string;
   time: string;
   status: DoctorAppointmentStatus;
 }
@@ -34,6 +36,7 @@ export interface DoctorPatientResponse {
 export interface DoctorAppointmentStatusUpdateRequest {
   status: DoctorAppointmentStatus;
   diagnosis?: string;
+  prescription?: string;
 }
 
 export interface CurrentDoctorResponse {
@@ -51,6 +54,19 @@ export const doctorService = {
 
   getTodaySchedule: (doctorId: number) =>
     apiRequest<DoctorAppointmentResponse[]>(`/api/doctor/schedule/${doctorId}`),
+
+  getSchedule: (doctorId: number, options?: { date?: string; all?: boolean }) => {
+    const params = new URLSearchParams();
+    if (options?.all) {
+      params.set('all', 'true');
+    } else if (options?.date) {
+      params.set('date', options.date);
+    }
+    const query = params.toString();
+    return apiRequest<DoctorAppointmentResponse[]>(
+      `/api/doctor/schedule/${doctorId}${query ? `?${query}` : ''}`,
+    );
+  },
 
   getTodayPatients: (doctorId: number) =>
     apiRequest<DoctorPatientResponse[]>(`/api/doctor/patients/${doctorId}`),

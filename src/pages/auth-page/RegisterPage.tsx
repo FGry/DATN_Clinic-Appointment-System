@@ -65,63 +65,105 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="container-fluid p-0 min-vh-100 d-flex font-manrope">
-      <div className="row g-0 w-100">
-        {/* Cột Hình Ảnh */}
-        <div className="col-lg-6 d-none d-lg-flex align-items-center justify-content-center p-5 position-relative bg-st-primary" style={{ backgroundColor: '#001835' }}>
-          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDCIo9RtNA5AAvhsrb29-mY0IcoJK8YurmRPTGxknLgy8M1fRkFSfcme98aHvYbfCsNyIZTMHCe-EgeVftE8vQP0iLuFuXF1E7faEAzud-3qBtZcX4P_7u2b91WcKaKuzACkAsbcYf58qAxp_IO9o8EIarXsSfm8RB7JhdAuKlGIxG_btJJCf7KVYDuY5PYi46MgPrmc_wkJ2eGKQyNOyshiwc4DhR8NfQd45n-pZSxvhqsyTeho6IS8jet-sX0gpupYOarkNBuuPO" className="w-100 h-100 object-fit-cover position-absolute top-0 start-0 opacity-50" alt="Register" />
-          <div className="position-relative z-1 text-center text-white px-4">
-            <h1 className="display-3 fw-bold mb-3">JOIN OUR<br/>CLINICAL NETWORK.</h1>
-          </div>
-          <div className="position-absolute bottom-0 start-0 w-100 p-5 text-white z-1">
-             <p className="opacity-75 mb-0 max-w-500 small">Bắt đầu hành trình chăm sóc sức khỏe chuyên nghiệp cùng đội ngũ bác sĩ hàng đầu tại St. Jude Medical.</p>
-          </div>
-          <div className="position-absolute top-0 start-0 p-4 z-1">
-            <Link to="/" className="text-decoration-none fw-bold d-inline-flex align-items-center gap-2 text-white hover-opacity">
-              <i className="bi bi-house-door-fill fs-5"></i> Back to Home
-            </Link>
-          </div>
-        </div>
+    <div
+      className="container-fluid min-vh-100 d-flex flex-column p-0 font-manrope"
+      style={{ backgroundColor: '#f2f3fc' }}
+    >
+      <div className="w-100 px-3 px-sm-4 px-lg-5 pt-3 pb-2 flex-shrink-0">
+        <Link
+          to="/"
+          className="text-decoration-none fw-bold d-inline-flex align-items-center gap-2 hover-opacity"
+          style={{ color: '#001835' }}
+        >
+          <i className="bi bi-house-door-fill fs-5"></i>
+          <span>Về trang chủ</span>
+        </Link>
+      </div>
 
-        {/* Cột Form */}
-        <div className="col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5 min-vh-100" style={{ backgroundColor: '#f2f3fc' }}>
-          <main className="w-100" style={{ maxWidth: '600px' }}>
-            <div className="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
-              <div className="text-center mb-5">
-                 <h2 className="fw-bold mb-0" style={{ color: '#001835' }}>Patient Registration</h2>
-                 <p className="text-muted small mt-1 opacity-75">Tạo tài khoản bảo mật của bạn</p>
+      <div className="flex-grow-1 d-flex align-items-center justify-content-center px-3 px-md-4 pb-3">
+        <main className="w-100" style={{ maxWidth: '980px' }}>
+          <div className="card border-0 shadow-lg rounded-4 px-3 py-3 p-md-4 bg-white">
+            <div className="text-center pb-2 mb-3 border-bottom">
+              <h2 className="fw-bold mb-0" style={{ color: '#001835', fontSize: '1.5rem' }}>
+                Đăng ký tài khoản bệnh nhân
+              </h2>
+              <p className="text-muted small mt-1 mb-0 opacity-75">
+                Tạo tài khoản bảo mật để đặt lịch khám và theo dõi hồ sơ sức khỏe
+              </p>
+            </div>
+
+          <form onSubmit={handleRegister}>
+            {globalError && <div className="alert alert-danger py-2 small fw-bold mb-3">{globalError}</div>}
+            {success && <div className="alert alert-success py-2 small fw-bold mb-3">{success}</div>}
+
+            <div className="row g-2 g-md-3 text-start register-compact-grid">
+              <div className="col-12 col-sm-6 col-lg-4">
+                <InputField id="firstName" name="firstName" label="Họ" type="text" value={form.firstName} onChange={handleChange} required />
               </div>
-              <form onSubmit={handleRegister}>
-                {globalError && <div className="alert alert-danger py-2 small fw-bold">{globalError}</div>}
-                {success && <div className="alert alert-success py-2 small fw-bold">{success}</div>}
-                <div className="row g-3 text-start">
-                  <div className="col-md-6"><InputField id="firstName" name="firstName" label="First Name" type="text" value={form.firstName} onChange={handleChange} required /></div>
-                  <div className="col-md-6"><InputField id="lastName" name="lastName" label="Last Name" type="text" value={form.lastName} onChange={handleChange} required /></div>
-                  <div className="col-12"><InputField id="username" name="username" label="Username" type="text" value={form.username} onChange={handleChange} required /></div>
-                  <div className="col-md-6"><InputField id="dob" name="dob" label="Date of Birth" type="date" value={form.dob} onChange={handleChange} required /></div>
-                  <div className="col-md-6"><InputField id="phone" name="phone" label="Phone Number" type="tel" value={form.phone} onChange={handleChange} error={fieldErrors.phone} required /></div>
-                  <div className="col-12"><InputField id="email" name="email" label="Email" type="email" icon="envelope" value={form.email} onChange={handleChange} error={fieldErrors.email} required /></div>
-                  <div className="col-12"><InputField id="address" name="address" label="Address" type="text" value={form.address} onChange={handleChange} required /></div>
-                  <div className="col-12">
-                    <label className="form-label fw-bold text-muted small">Gender</label>
-                    <select name="gender" className="form-select py-2 bg-light border-0" value={String(form.gender)} onChange={handleChange}>
-                      <option value="true">Male</option><option value="false">Female</option>
-                    </select>
-                  </div>
-                  <div className="col-md-6 mt-3"><InputField id="password" name="password" label="Password" type="password" value={form.password} onChange={handleChange} error={fieldErrors.password} required /></div>
-                  <div className="col-md-6 mt-3"><InputField id="passwordConfirmation" name="passwordConfirmation" label="Confirm Password" type="password" value={form.passwordConfirmation} onChange={handleChange} error={fieldErrors.passwordConfirmation} required /></div>
+              <div className="col-12 col-sm-6 col-lg-4">
+                <InputField id="lastName" name="lastName" label="Tên" type="text" value={form.lastName} onChange={handleChange} required />
+              </div>
+              <div className="col-12 col-sm-6 col-lg-4">
+                <InputField id="username" name="username" label="Tên đăng nhập" type="text" value={form.username} onChange={handleChange} required />
+              </div>
+
+              <div className="col-12 col-sm-6 col-lg-4">
+                <InputField id="dob" name="dob" label="Ngày sinh" type="date" value={form.dob} onChange={handleChange} required />
+              </div>
+              <div className="col-12 col-sm-6 col-lg-4">
+                <div className="mb-2">
+                  <label htmlFor="gender" className="form-label fw-bold text-muted small mb-1">Giới tính</label>
+                  <select id="gender" name="gender" className="form-select py-2 bg-light border-0" value={String(form.gender)} onChange={handleChange}>
+                    <option value="true">Nam</option>
+                    <option value="false">Nữ</option>
+                  </select>
                 </div>
-                <Button type="submit" fullWidth className="mt-4 shadow-sm" disabled={isSubmitting}>
-                  Complete Registration
-                </Button>
-              </form>
-              <div className="mt-4 text-center">
-                <p className="text-muted small mb-0">Đã có tài khoản? <Link to="/login" style={{ color: '#006a6a' }} className="text-decoration-none fw-bold">Login</Link></p>
+              </div>
+              <div className="col-12 col-sm-6 col-lg-4">
+                <InputField id="phone" name="phone" label="Số điện thoại" type="tel" value={form.phone} onChange={handleChange} error={fieldErrors.phone} required />
+              </div>
+
+              <div className="col-12 col-lg-5">
+                <InputField id="email" name="email" label="Email" type="email" icon="envelope" value={form.email} onChange={handleChange} error={fieldErrors.email} required />
+              </div>
+              <div className="col-12 col-lg-7">
+                <InputField id="address" name="address" label="Địa chỉ" type="text" value={form.address} onChange={handleChange} required />
+              </div>
+
+              <div className="col-12 col-sm-6">
+                <InputField id="password" name="password" label="Mật khẩu" type="password" value={form.password} onChange={handleChange} error={fieldErrors.password} required />
+              </div>
+              <div className="col-12 col-sm-6">
+                <InputField id="passwordConfirmation" name="passwordConfirmation" label="Xác nhận mật khẩu" type="password" value={form.passwordConfirmation} onChange={handleChange} error={fieldErrors.passwordConfirmation} required />
               </div>
             </div>
-          </main>
+
+            <div className="d-flex flex-column align-items-center gap-2 mt-2 pt-3 border-top">
+              <Button type="submit" className="px-5 py-2 shadow-sm" disabled={isSubmitting}>
+                {isSubmitting ? 'Đang đăng ký...' : 'Hoàn tất đăng ký'}
+              </Button>
+              <p className="text-muted small mb-0">
+                Đã có tài khoản?{' '}
+                <Link to="/login" style={{ color: '#006a6a' }} className="text-decoration-none fw-bold">
+                  Đăng nhập
+                </Link>
+              </p>
+            </div>
+          </form>
         </div>
+      </main>
       </div>
+
+      <style>{`
+        .register-compact-grid .mb-3 {
+          margin-bottom: 0.25rem !important;
+        }
+        .register-compact-grid .form-control,
+        .register-compact-grid .form-select {
+          padding-top: 0.375rem !important;
+          padding-bottom: 0.375rem !important;
+        }
+      `}</style>
     </div>
   );
 };

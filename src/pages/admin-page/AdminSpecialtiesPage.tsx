@@ -105,13 +105,13 @@ export const AdminSpecialtiesPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="mx-auto font-manrope" style={{ maxWidth: '1400px', minHeight: '85vh' }}>
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div className="mx-auto font-manrope w-100" style={{ maxWidth: '1320px' }}>
+        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3 mb-md-4">
           <div>
             <h2 className="fw-bolder text-dark mb-1" style={{ color: '#001835' }}>Quản lý Chuyên khoa</h2>
-            <p className="text-muted mb-0">Cấu hình và theo dõi các bộ phận lâm sàng và lĩnh vực chuyên môn y tế.</p>
+            <p className="text-muted small mb-0">Cấu hình và theo dõi các bộ phận lâm sàng và lĩnh vực chuyên môn y tế.</p>
           </div>
-          <button className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={handleAddNew}>
+          <button className="btn fw-bold px-4 py-2 d-inline-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={handleAddNew}>
             <i className="bi bi-plus-lg fs-5"></i> Thêm Chuyên khoa mới
           </button>
         </div>
@@ -143,9 +143,9 @@ export const AdminSpecialtiesPage: React.FC = () => {
         </div> */}
 
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-          <div className="card-header bg-white border-bottom p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+          <div className="card-header bg-white border-bottom p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <h5 className="mb-0 fw-bold font-manrope" style={{ color: '#001835' }}>Danh sách Chuyên khoa</h5>
-            <div className="input-group" style={{ maxWidth: '300px' }}>
+            <div className="input-group w-100" style={{ maxWidth: '300px' }}>
               <span className="input-group-text bg-light border-0"><i className="bi bi-search text-muted"></i></span>
               <input
                 type="text"
@@ -156,13 +156,13 @@ export const AdminSpecialtiesPage: React.FC = () => {
               />
             </div>
           </div>
-          <div className="table-responsive">
+          <div className="table-responsive d-none d-md-block">
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr className="text-uppercase text-muted fw-bold" style={{ fontSize: '12px' }}>
                   <th className="py-3 px-4" style={{ width: '30%' }}>Tên Chuyên khoa</th>
                   <th className="py-3 px-4">Mô tả</th>
-                  <th className="py-3 px-4 text-end">Thao tác</th>
+                  <th className="py-3 px-4 text-end" style={{ width: '120px' }}>Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
@@ -172,16 +172,16 @@ export const AdminSpecialtiesPage: React.FC = () => {
                   <tr key={specialty.id}>
                     <td className="px-4 py-3">
                       <div className="d-flex align-items-center gap-3">
-                        <div className="rounded-circle d-flex align-items-center justify-content-center bg-light shadow-sm" style={{ width: '40px', height: '40px', color: getColorClass(specialty.name) }}>
+                        <div className="rounded-circle d-flex align-items-center justify-content-center bg-light shadow-sm flex-shrink-0" style={{ width: '40px', height: '40px', color: getColorClass(specialty.name) }}>
                           <i className={`${getIconClass(specialty.name)} fs-5`}></i>
                         </div>
                         <span className="fw-bold font-manrope" style={{ color: '#001835', fontSize: '16px' }}>{specialty.name}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-muted small fw-medium text-truncate d-inline-block" style={{ maxWidth: '500px' }}>{specialty.description}</span>
+                      <span className="text-muted small fw-medium">{specialty.description}</span>
                     </td>
-                    <td className="px-4 py-3 text-end">
+                    <td className="px-4 py-3 text-end text-nowrap">
                       <button type="button" onClick={() => handleEdit(specialty)} className="btn btn-link text-primary p-0 me-3"><i className="bi bi-pencil-square fs-5"></i></button>
                       <button type="button" onClick={() => handleDelete(specialty.id)} className="btn btn-link text-danger p-0"><i className="bi bi-trash fs-5"></i></button>
                     </td>
@@ -190,11 +190,33 @@ export const AdminSpecialtiesPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          <div className="d-md-none p-3 d-flex flex-column gap-3">
+            {loading && <div className="text-center py-4"><div className="spinner-border text-primary"></div></div>}
+            {!loading && currentSpecialties.length === 0 && <div className="text-center py-4 text-muted">Không tìm thấy chuyên khoa.</div>}
+            {!loading && currentSpecialties.map((specialty) => (
+              <div key={specialty.id} className="border rounded-4 p-3 bg-white shadow-sm d-flex flex-column gap-2">
+                <div className="d-flex justify-content-between align-items-center gap-2">
+                  <div className="d-flex align-items-center gap-2">
+                    <div className="rounded-circle d-flex align-items-center justify-content-center bg-light flex-shrink-0" style={{ width: '36px', height: '36px', color: getColorClass(specialty.name) }}>
+                      <i className={`${getIconClass(specialty.name)} fs-6`}></i>
+                    </div>
+                    <span className="fw-bold font-manrope" style={{ color: '#001835' }}>{specialty.name}</span>
+                  </div>
+                  <div className="d-flex gap-2">
+                    <button type="button" onClick={() => handleEdit(specialty)} className="btn btn-sm btn-light text-primary"><i className="bi bi-pencil-square"></i></button>
+                    <button type="button" onClick={() => handleDelete(specialty.id)} className="btn btn-sm btn-light text-danger"><i className="bi bi-trash"></i></button>
+                  </div>
+                </div>
+                <p className="text-muted small mb-0">{specialty.description}</p>
+              </div>
+            ))}
+          </div>
           
           {totalPages > 1 && (
-            <div className="card-footer bg-white border-top p-4 d-flex justify-content-between align-items-center">
+            <div className="card-footer bg-white border-top p-3 p-md-4 d-flex flex-wrap gap-2 justify-content-between align-items-center">
               <span className="text-muted small">Hiển thị {currentSpecialties.length} / {filteredSpecialties.length} chuyên khoa</span>
-              <div className="d-flex gap-2">
+              <div className="d-flex flex-wrap gap-2">
                 <button className="btn btn-sm btn-outline-light border text-dark px-3 rounded-3" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>Trước</button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button key={page} className={`btn btn-sm px-3 rounded-3 ${currentPage === page ? 'text-white' : 'btn-outline-light border text-dark'}`} style={{ backgroundColor: currentPage === page ? '#001835' : 'transparent' }} onClick={() => setCurrentPage(page)}>{page}</button>

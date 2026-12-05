@@ -47,7 +47,7 @@ export const ReceptionLayout: React.FC<LayoutProps> = ({ children }) => {
 
         <div className="p-3 mb-3 border-bottom d-flex align-items-center justify-content-between" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
           <div>
-            <h5 className="mb-0 fw-bold tracking-tight text-white">HealthSync</h5>
+            <h5 className="mb-0 fw-bold tracking-tight text-white">Phòng khám Minh Ngọc</h5>
             <small className="fw-bold text-uppercase" style={{ color: '#6fd7d6', fontSize: '10px', letterSpacing: '1px' }}>Quầy lễ tân</small>
           </div>
           <button className="btn d-lg-none text-white-50 p-0" onClick={() => setIsSidebarOpen(false)}>

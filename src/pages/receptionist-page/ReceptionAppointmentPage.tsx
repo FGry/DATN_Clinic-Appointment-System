@@ -5,6 +5,15 @@ import { specialtyApi } from '../../services/adminService';
 import { ToastNotification, type ToastType } from '../../components/common/ToastNotification';
 import type { Specialty } from '../../types/models/Specialty';
 import type { AppointmentResponse, AdminDoctorResponse, DoctorScheduleResponse } from '../../services/receptionistService';
+import { getLocalDateString, parseLocalDate } from '../../utils/dateUtils';
+
+const statusLabelMap: Record<string, string> = {
+  PENDING: 'Chờ xác nhận',
+  CONFIRMED: 'Đã xác nhận',
+  REJECTED: 'Đã từ chối',
+  CANCELED: 'Đã hủy',
+  COMPLETED: 'Đã hoàn tất',
+};
 
 export const ReceptionAppointmentPage: React.FC = () => {
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -12,6 +21,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [actionTarget, setActionTarget] = useState<{ id: number; status: 'CONFIRMED' | 'REJECTED'; patientName: string } | null>(null);
+  const [prescriptionTarget, setPrescriptionTarget] = useState<AppointmentResponse | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
   const [doctors, setDoctors] = useState<AdminDoctorResponse[]>([]);
@@ -47,8 +57,8 @@ export const ReceptionAppointmentPage: React.FC = () => {
   }, [filterDate]);
 
   useEffect(() => {
-    // Set today's date on component mount
-    const today = new Date().toISOString().split('T')[0];
+    // Set today's date on component mount using local timezone
+    const today = getLocalDateString();
     setFilterDate(today);
   }, []);
 
@@ -81,7 +91,11 @@ export const ReceptionAppointmentPage: React.FC = () => {
     if (!actionTarget) return;
     try {
       await receptionistService.updateAppointmentStatus(actionTarget.id, actionTarget.status);
-      showToast(`Appointment ${actionTarget.status.toLowerCase()} successfully!`);
+      showToast(
+        actionTarget.status === 'CONFIRMED'
+          ? 'Đã xác nhận lịch khám thành công!'
+          : 'Đã từ chối lịch khám!',
+      );
       if (!filterDate) {
         setAppointments(prev => prev.filter(apt => apt.id !== actionTarget.id));
       } else {
@@ -90,7 +104,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
       setActionTarget(null);
     } catch (error: any) {
       console.error('Failed to update status:', error);
-      showToast(error.message || 'Failed to update status', 'error');
+      showToast(error.message || 'Cập nhật trạng thái thất bại', 'error');
     }
   };
 
@@ -126,7 +140,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
           setDoctorSchedules(schedules);
         } catch (error) {
           console.error('Failed to fetch doctor schedules:', error);
-          showToast('Failed to load doctor schedule', 'error');
+          showToast('Không thể tải lịch làm việc của bác sĩ', 'error');
         }
       } else {
         setDoctorSchedules([]);
@@ -173,16 +187,16 @@ export const ReceptionAppointmentPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Manual Validation
-    if (!formData.patientName.trim()) return showToast('Please enter patient name', 'error');
-    if (!formData.specialty) return showToast('Please select a specialty', 'error');
-    if (formData.doctorId <= 0) return showToast('Please select a doctor', 'error');
-    if (!formData.appointmentDate) return showToast('Please select an appointment date', 'error');
-    if (!formData.appointmentTime) return showToast('Please select an appointment time', 'error');
+    // Kiểm tra dữ liệu đầu vào
+    if (!formData.patientName.trim()) return showToast('Vui lòng nhập họ tên bệnh nhân', 'error');
+    if (!formData.specialty) return showToast('Vui lòng chọn chuyên khoa', 'error');
+    if (formData.doctorId <= 0) return showToast('Vui lòng chọn bác sĩ', 'error');
+    if (!formData.appointmentDate) return showToast('Vui lòng chọn ngày khám', 'error');
+    if (!formData.appointmentTime) return showToast('Vui lòng chọn giờ khám', 'error');
 
     try {
       await receptionistService.createAppointment(formData);
-      showToast('Appointment created successfully!');
+      showToast('Tạo lịch khám thành công!');
       setShowModal(false);
       fetchAppointments();
       // Reset form
@@ -197,7 +211,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
       });
     } catch (error: any) {
       console.error('Failed to create appointment:', error);
-      const message = error.message || 'Failed to create appointment';
+      const message = error.message || 'Tạo lịch khám thất bại';
       showToast(message, 'error');
     }
   };
@@ -214,11 +228,11 @@ export const ReceptionAppointmentPage: React.FC = () => {
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-4">
           <div>
             <div className="d-flex align-items-center gap-2 mb-2">
-              <span className="badge rounded-pill px-3 py-1 text-uppercase fw-bold" style={{ backgroundColor: 'rgba(0, 106, 106, 0.1)', color: '#006a6a', fontSize: '10px', letterSpacing: '1px' }}>Management</span>
+              <span className="badge rounded-pill px-3 py-1 text-uppercase fw-bold" style={{ backgroundColor: 'rgba(0, 106, 106, 0.1)', color: '#006a6a', fontSize: '10px', letterSpacing: '1px' }}>Quản lý</span>
             </div>
-            <h2 className="fw-bolder mb-1" style={{ color: '#001835', fontSize: '2.25rem' }}>Appointment Requests</h2>
+            <h2 className="fw-bolder mb-1" style={{ color: '#001835', fontSize: '2.25rem' }}>Yêu cầu đặt lịch khám</h2>
             <p className="text-muted mb-0 opacity-75">
-              {filterDate ? `Viewing all appointments for ${filterDate}` : "Review and manage pending patient appointment bookings."}
+              {filterDate ? `Đang xem tất cả lịch khám ngày ${filterDate}` : "Xem xét và xử lý các yêu cầu đặt lịch khám đang chờ duyệt."}
             </p>
           </div>
 
@@ -229,7 +243,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
               onClick={() => dateInputRef.current?.showPicker()}
             >
               <i className="bi bi-calendar3 text-muted me-2"></i>
-              <span className="text-muted small fw-bold me-2">Date:</span>
+              <span className="text-muted small fw-bold me-2">Ngày:</span>
               <input 
                 ref={dateInputRef}
                 type="date" 
@@ -266,7 +280,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
               onClick={() => setShowModal(true)}
             >
               <i className="bi bi-plus-lg fs-5"></i>
-              <span>New Appointment</span>
+              <span>Tạo lịch khám mới</span>
             </button>
           </div>
         </div>
@@ -276,11 +290,11 @@ export const ReceptionAppointmentPage: React.FC = () => {
             <table className="table table-hover align-middle mb-0">
               <thead style={{ backgroundColor: '#f8fafd' }}>
                 <tr className="text-uppercase small fw-bold text-muted" style={{ letterSpacing: '1px' }}>
-                  <th className="py-4 px-4">Patient & Reason</th>
-                  <th className="py-4 px-4">Doctor & Specialty</th>
-                  <th className="py-4 px-4">Schedule</th>
-                  <th className="py-4 px-4">Status</th>
-                  <th className="py-4 px-4 text-end">Actions</th>
+                  <th className="py-4 px-4">Bệnh nhân & Lý do</th>
+                  <th className="py-4 px-4">Bác sĩ & Chuyên khoa</th>
+                  <th className="py-4 px-4">Lịch khám</th>
+                  <th className="py-4 px-4">Trạng thái</th>
+                  <th className="py-4 px-4 text-end">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
@@ -288,13 +302,13 @@ export const ReceptionAppointmentPage: React.FC = () => {
                   <tr>
                     <td colSpan={5} className="text-center py-5">
                       <div className="spinner-border text-teal" role="status">
-                        <span className="visually-hidden">Loading...</span>
+                        <span className="visually-hidden">Đang tải...</span>
                       </div>
                     </td>
                   </tr>
                 ) : appointments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="text-center py-5 text-muted">No appointments found.</td>
+                    <td colSpan={5} className="text-center py-5 text-muted">Không tìm thấy lịch khám nào.</td>
                   </tr>
                 ) : (
                   appointments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((apt) => (
@@ -329,13 +343,14 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-4">
                         <span className={`badge rounded-pill px-3 py-1.5 fw-bold text-uppercase d-flex align-items-center gap-1 shadow-sm`} style={{ 
-                          backgroundColor: apt.status === 'CONFIRMED' ? '#e6f4f4' : apt.status === 'REJECTED' ? '#fff0f0' : '#fff8e6', 
-                          color: apt.status === 'CONFIRMED' ? '#006a6a' : apt.status === 'REJECTED' ? '#e11d48' : '#d97706',
+                          backgroundColor: apt.status === 'CONFIRMED' || apt.status === 'COMPLETED' ? '#e6f4f4' : apt.status === 'REJECTED' ? '#fff0f0' : '#fff8e6', 
+                          color: apt.status === 'CONFIRMED' || apt.status === 'COMPLETED' ? '#006a6a' : apt.status === 'REJECTED' ? '#e11d48' : '#d97706',
                           fontSize: '10px',
-                          letterSpacing: '0.5px'
+                          letterSpacing: '0.5px',
+                          width: 'fit-content'
                         }}>
                           <span className="bg-current rounded-circle" style={{ width: '6px', height: '6px', backgroundColor: 'currentColor' }}></span>
-                          {apt.status}
+                          {statusLabelMap[apt.status] ?? apt.status}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-end">
@@ -345,20 +360,31 @@ export const ReceptionAppointmentPage: React.FC = () => {
                               className="btn btn-sm btn-outline-danger fw-bold px-3 py-2 rounded-3 border-2 transition-all"
                               onClick={() => setActionTarget({ id: apt.id, status: 'REJECTED', patientName: apt.patientName })}
                             >
-                              Reject
+                              Từ chối
                             </button>
                             <button 
                               className="btn btn-st-primary text-white border-0 shadow-sm rounded-3 px-3 py-1.5 fw-bold d-flex align-items-center gap-2 transition-all active-scale"
                               style={{ backgroundColor: '#006a6a', fontSize: '12px' }}
                               onClick={() => setActionTarget({ id: apt.id, status: 'CONFIRMED', patientName: apt.patientName })}
                             >
-                              <i className="bi bi-check-lg"></i> Accept
+                              <i className="bi bi-check-lg"></i> Xác nhận
+                            </button>
+                          </div>
+                        ) : (apt.status === 'COMPLETED' || apt.prescription) ? (
+                          <div className="d-flex justify-content-end">
+                            <button
+                              type="button"
+                              className="btn btn-sm fw-bold rounded-3 px-3 py-1.5 text-white shadow-sm d-inline-flex align-items-center gap-2"
+                              style={{ backgroundColor: '#001835', fontSize: '12px' }}
+                              onClick={() => setPrescriptionTarget(apt)}
+                            >
+                              <i className="bi bi-capsule"></i> Xem đơn thuốc
                             </button>
                           </div>
                         ) : (
                           <div className="text-muted small fw-bold d-flex align-items-center justify-content-end gap-2">
                             <i className={`bi ${apt.status === 'CONFIRMED' ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'}`}></i>
-                            Processed
+                            Đã xử lý
                           </div>
                         )}
                       </td>
@@ -373,7 +399,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
           {appointments.length > itemsPerPage && (
             <div className="card-footer bg-white border-top p-4 d-flex justify-content-between align-items-center">
               <span className="text-muted small">
-                Showing {Math.min(itemsPerPage, appointments.length - (currentPage - 1) * itemsPerPage)} of {appointments.length} appointments
+                Hiển thị {Math.min(itemsPerPage, appointments.length - (currentPage - 1) * itemsPerPage)} / {appointments.length} lịch khám
               </span>
               <div className="d-flex gap-2">
                 <button 
@@ -381,7 +407,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                   onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                   disabled={currentPage === 1}
                 >
-                  Previous
+                  Trước
                 </button>
                 {Array.from({ length: Math.ceil(appointments.length / itemsPerPage) }, (_, i) => i + 1).map(page => (
                   <button 
@@ -398,7 +424,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                   onClick={() => setCurrentPage(prev => Math.min(Math.ceil(appointments.length / itemsPerPage), prev + 1))}
                   disabled={currentPage === Math.ceil(appointments.length / itemsPerPage)}
                 >
-                  Next
+                  Sau
                 </button>
               </div>
             </div>
@@ -418,8 +444,8 @@ export const ReceptionAppointmentPage: React.FC = () => {
                         <i className="bi bi-calendar-plus fs-5" style={{ color: '#006a6a' }}></i>
                       </div>
                       <div>
-                        <h6 className="modal-title font-manrope fw-bolder mb-0" style={{ color: '#001835' }}>Create Appointment</h6>
-                        <p className="text-muted mb-0" style={{ fontSize: '10px' }}>Register a new patient visit.</p>
+                        <h6 className="modal-title font-manrope fw-bolder mb-0" style={{ color: '#001835' }}>Tạo lịch khám</h6>
+                        <p className="text-muted mb-0" style={{ fontSize: '10px' }}>Đăng ký lịch khám mới cho bệnh nhân.</p>
                       </div>
                     </div>
                     <button type="button" className="btn-close shadow-none small" style={{ fontSize: '0.75rem' }} onClick={() => setShowModal(false)}></button>
@@ -427,13 +453,13 @@ export const ReceptionAppointmentPage: React.FC = () => {
                   <div className="modal-body p-4 pt-0">
                     <form onSubmit={handleSubmit} className="row g-3" noValidate>
                       <div className="col-12">
-                        <label htmlFor="patientName" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Patient Full Name</label>
+                        <label htmlFor="patientName" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Họ tên bệnh nhân</label>
                         <input 
                           type="text" 
                           name="patientName"
                           id="patientName"
                           className="form-control bg-light border-0 shadow-none rounded-3 px-3" 
-                          placeholder="Enter patient name..."
+                          placeholder="Nhập họ tên bệnh nhân..."
                           value={formData.patientName}
                           onChange={handleInputChange}
                           required
@@ -442,7 +468,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       </div>
                       
                       <div className="col-md-6">
-                        <label htmlFor="specialty" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Specialty</label>
+                        <label htmlFor="specialty" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Chuyên khoa</label>
                         <select 
                           name="specialty"
                           id="specialty"
@@ -452,7 +478,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                           required
                           style={{ height: '45px', fontSize: '14px' }}
                         >
-                          <option value="">Select...</option>
+                          <option value="">Chọn...</option>
                           {specialties.map(spec => (
                             <option key={spec.id} value={spec.name}>{spec.name}</option>
                           ))}
@@ -460,7 +486,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       </div>
                       
                       <div className="col-md-6">
-                        <label htmlFor="doctorId" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Assign Doctor</label>
+                        <label htmlFor="doctorId" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Bác sĩ phụ trách</label>
                         <select 
                           name="doctorId"
                           id="doctorId"
@@ -470,7 +496,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                           required
                           style={{ height: '45px', fontSize: '14px' }}
                         >
-                          <option value="0">Select...</option>
+                          <option value="0">Chọn...</option>
                           {filteredDoctors.map(doc => (
                             <option key={doc.id} value={doc.id}>{doc.fullName}</option>
                           ))}
@@ -478,7 +504,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       </div>
                       
                       <div className="col-md-6">
-                        <label htmlFor="appointmentDate" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Date</label>
+                        <label htmlFor="appointmentDate" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Ngày khám</label>
                         <select 
                           name="appointmentDate"
                           id="appointmentDate"
@@ -489,17 +515,17 @@ export const ReceptionAppointmentPage: React.FC = () => {
                           disabled={!formData.doctorId}
                           style={{ height: '45px', fontSize: '14px' }}
                         >
-                          <option value="">Select...</option>
+                          <option value="">Chọn...</option>
                           {doctorSchedules.map(s => (
                             <option key={s.id} value={s.date}>
-                              {new Date(s.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                              {parseLocalDate(s.date).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                             </option>
                           ))}
                         </select>
                       </div>
                       
                       <div className="col-md-6">
-                        <label htmlFor="appointmentTime" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Time</label>
+                        <label htmlFor="appointmentTime" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Giờ khám</label>
                         <select 
                           name="appointmentTime"
                           id="appointmentTime"
@@ -510,7 +536,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                           disabled={!formData.appointmentDate}
                           style={{ height: '45px', fontSize: '14px' }}
                         >
-                          <option value="">Select...</option>
+                          <option value="">Chọn...</option>
                           {timeSlots.map(slot => (
                             <option key={slot} value={slot}>{slot}</option>
                           ))}
@@ -518,12 +544,12 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       </div>
                       
                       <div className="col-12">
-                        <label htmlFor="reason" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Reason</label>
+                        <label htmlFor="reason" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Lý do khám</label>
                         <textarea 
                           name="reason"
                           id="reason"
                           className="form-control bg-light border-0 shadow-none rounded-3 px-3 py-2" 
-                          placeholder="Brief description..."
+                          placeholder="Mô tả ngắn gọn..."
                           value={formData.reason}
                           onChange={handleInputChange}
                           style={{ height: '70px', fontSize: '14px' }}
@@ -532,13 +558,67 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       
                       <div className="col-12 mt-3">
                         <div className="d-flex gap-2">
-                          <button type="button" className="btn btn-light fw-bold px-4 py-2 rounded-3 flex-grow-1 border-0" style={{ fontSize: '13px' }} onClick={() => setShowModal(false)}>Cancel</button>
+                          <button type="button" className="btn btn-light fw-bold px-4 py-2 rounded-3 flex-grow-1 border-0" style={{ fontSize: '13px' }} onClick={() => setShowModal(false)}>Hủy</button>
                           <button type="submit" className="btn text-white fw-bold px-4 py-2 rounded-3 flex-grow-1 shadow-sm transition-all active-scale" style={{ backgroundColor: '#001835', fontSize: '13px' }}>
-                            Confirm Booking
+                            Xác nhận đặt lịch
                           </button>
                         </div>
                       </div>
                     </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* --- Modal xem đơn thuốc của bệnh nhân --- */}
+        {prescriptionTarget && (
+          <div className="modal-wrapper">
+            <div
+              className="modal-backdrop fade show"
+              onClick={() => setPrescriptionTarget(null)}
+              style={{ backdropFilter: 'blur(8px)', backgroundColor: 'rgba(0, 24, 53, 0.4)' }}
+            ></div>
+            <div className="modal fade show d-block" tabIndex={-1}>
+              <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '560px' }}>
+                <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden animate-slide-up bg-white">
+                  <div className="modal-header bg-light border-bottom px-4 py-3">
+                    <div>
+                      <h5 className="fw-bold mb-0" style={{ color: '#001835' }}>Đơn thuốc & Kết quả khám</h5>
+                      <small className="text-muted">
+                        Bệnh nhân: <strong className="text-dark">{prescriptionTarget.patientName}</strong> · BS. {prescriptionTarget.doctorName}
+                      </small>
+                    </div>
+                    <button type="button" className="btn-close shadow-none" onClick={() => setPrescriptionTarget(null)}></button>
+                  </div>
+                  <div className="modal-body p-4 d-flex flex-column gap-3">
+                    <div className="rounded-3 p-3 border" style={{ backgroundColor: '#f8fafc' }}>
+                      <div className="fw-bold small text-uppercase mb-1" style={{ color: '#001835', fontSize: '11px' }}>
+                        <i className="bi bi-clipboard2-pulse me-1" style={{ color: '#006a6a' }}></i>Chẩn đoán
+                      </div>
+                      <div className={`small ${prescriptionTarget.diagnosis ? 'text-dark fw-medium' : 'text-muted fst-italic'}`} style={{ whiteSpace: 'pre-line' }}>
+                        {prescriptionTarget.diagnosis || 'Chưa có thông tin chẩn đoán.'}
+                      </div>
+                    </div>
+                    <div className="rounded-3 p-3 border" style={{ backgroundColor: '#f0fdf9' }}>
+                      <div className="fw-bold small text-uppercase mb-1" style={{ color: '#001835', fontSize: '11px' }}>
+                        <i className="bi bi-capsule me-1" style={{ color: '#006a6a' }}></i>Đơn thuốc
+                      </div>
+                      <div className={`small ${prescriptionTarget.prescription ? 'text-dark fw-medium' : 'text-muted fst-italic'}`} style={{ whiteSpace: 'pre-line' }}>
+                        {prescriptionTarget.prescription || 'Bác sĩ chưa kê đơn thuốc.'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="modal-footer bg-light border-top px-4 py-3">
+                    <button
+                      type="button"
+                      className="btn fw-bold text-white px-4 rounded-3"
+                      style={{ backgroundColor: '#006a6a' }}
+                      onClick={() => setPrescriptionTarget(null)}
+                    >
+                      Đóng
+                    </button>
                   </div>
                 </div>
               </div>
@@ -571,17 +651,17 @@ export const ReceptionAppointmentPage: React.FC = () => {
                       <i className={`bi ${actionTarget.status === 'CONFIRMED' ? 'bi-check-lg' : 'bi-x-lg'} fs-2`}></i>
                     </div>
                     <h5 className="fw-bold mb-1 text-dark" style={{ letterSpacing: '-0.5px' }}>
-                      {actionTarget.status === 'CONFIRMED' ? 'Confirm Appointment' : 'Reject Appointment'}
+                      {actionTarget.status === 'CONFIRMED' ? 'Xác nhận lịch khám' : 'Từ chối lịch khám'}
                     </h5>
                     <p className="text-muted mb-0 small uppercase fw-semibold tracking-wider">
-                      Patient: {actionTarget.patientName}
+                      Bệnh nhân: {actionTarget.patientName}
                     </p>
                   </div>
                   
                   <div className="modal-body p-4 text-center">
                     <p className="text-secondary mb-4 leading-relaxed">
-                      Are you sure you want to <strong>{actionTarget.status === 'CONFIRMED' ? 'confirm' : 'reject'}</strong> this appointment request? 
-                      This action will immediately notify the patient.
+                      Bạn có chắc chắn muốn <strong>{actionTarget.status === 'CONFIRMED' ? 'xác nhận' : 'từ chối'}</strong> yêu cầu đặt lịch khám này không? 
+                      Thao tác này sẽ thông báo ngay cho bệnh nhân.
                     </p>
                     
                     <div className="d-flex gap-3 mt-2">
@@ -590,7 +670,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                         onClick={() => setActionTarget(null)}
                         style={{ backgroundColor: '#f3f4f6', color: '#4b5563' }}
                       >
-                        Cancel
+                        Hủy
                       </button>
                       <button 
                         className={`btn fw-bold px-4 py-2.5 rounded-3 flex-grow-1 shadow-sm transition-all active-scale text-white border-0`} 
@@ -600,7 +680,7 @@ export const ReceptionAppointmentPage: React.FC = () => {
                         }}
                         onClick={() => handleAction()}
                       >
-                        Yes, {actionTarget.status === 'CONFIRMED' ? 'Confirm' : 'Reject'}
+                        Đồng ý, {actionTarget.status === 'CONFIRMED' ? 'Xác nhận' : 'Từ chối'}
                       </button>
                     </div>
                   </div>

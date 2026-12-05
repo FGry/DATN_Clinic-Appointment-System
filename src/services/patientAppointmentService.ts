@@ -12,6 +12,8 @@ export type PatientAppointment = {
   appointmentDate: string;
   appointmentTime: string;
   reason?: string;
+  diagnosis?: string | null;
+  prescription?: string | null;
   status: AppointmentStatus;
 };
 
@@ -41,6 +43,15 @@ export type PatientSpecialty = {
   description?: string;
 };
 
+export type PatientDoctorSchedule = {
+  id: number;
+  doctorId: number;
+  doctorName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+};
+
 export const patientAppointmentApi = {
   getAppointments: () => apiRequest<PatientAppointment[]>('/api/patient/appointments'),
   getAppointment: (id: number) => apiRequest<PatientAppointment>(`/api/patient/appointments/${id}`),
@@ -59,5 +70,9 @@ export const patientAppointmentApi = {
       method: 'PUT',
     }),
   getDoctors: () => apiRequest<PatientDoctor[]>('/api/patient/doctors'),
+  getDoctorSchedules: (doctorId: number, date?: string) =>
+    apiRequest<PatientDoctorSchedule[]>(
+      `/api/patient/doctors/${doctorId}/schedules${date ? `?date=${encodeURIComponent(date)}` : ''}`,
+    ),
   getSpecialties: () => apiRequest<PatientSpecialty[]>('/api/patient/specialties'),
 };

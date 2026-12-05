@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { InputField } from '../../components/common/InputField';
 import { Button } from '../../components/common/Button';
+import { AuthSidePanel } from '../../components/auth/AuthSidePanel';
 import { authService, type LoginPayload } from '../../services/authService';
 
 const initialForm: LoginPayload = {
@@ -29,12 +30,12 @@ export const LoginPage: React.FC = () => {
     const errors: { username?: string; password?: string } = {};
 
     if (!form.username) {
-      errors.username = "Username or Email is required";
+      errors.username = "Vui lòng nhập tên đăng nhập hoặc email";
       isValid = false;
     }
 
     if (!form.password) {
-      errors.password = "Password is required";
+      errors.password = "Vui lòng nhập mật khẩu";
       isValid = false;
     }
 
@@ -61,7 +62,7 @@ export const LoginPage: React.FC = () => {
       else navigate('/');
       
     } catch (err) {
-      setFieldErrors({ password: 'Incorrect username or password' });
+      setFieldErrors({ password: 'Tên đăng nhập hoặc mật khẩu không chính xác' });
     } finally {
       setIsSubmitting(false);
     }
@@ -70,58 +71,48 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="container-fluid p-0 min-vh-100 d-flex font-manrope">
       <div className="row g-0 w-100">
-        
         {/* --- Cột Hình Ảnh Bên Trái --- */}
-        <div className="col-lg-6 d-none d-lg-flex align-items-center justify-content-center p-5 position-relative bg-st-primary" style={{ backgroundColor: '#001835' }}>
-          <img 
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDCIo9RtNA5AAvhsrb29-mY0IcoJK8YurmRPTGxknLgy8M1fRkFSfcme98aHvYbfCsNyIZTMHCe-EgeVftE8vQP0iLuFuXF1E7faEAzud-3qBtZcX4P_7u2b91WcKaKuzACkAsbcYf58qAxp_IO9o8EIarXsSfm8RB7JhdAuKlGIxG_btJJCf7KVYDuY5PYi46MgPrmc_wkJ2eGKQyNOyshiwc4DhR8NfQd45n-pZSxvhqsyTeho6IS8jet-sX0gpupYOarkNBuuPO" className="w-100 h-100 object-fit-cover position-absolute top-0 start-0 opacity-50" alt="Forgot Password" 
-          />
-          <div className="position-relative z-1 text-center text-white px-4">
-            <h1 className="display-3 fw-bold mb-3" style={{ lineHeight: '1.2' }}>
-              PRECISION CARE<br/>FOR YOUR FAMILY'S FUTURE.
-            </h1>
-          </div>
-          <div className="position-absolute bottom-0 start-0 w-100 p-5 text-start text-white z-1">
-             <p className="text-white opacity-75 mb-0 max-w-500 small">
-              Dedicated to your health, every step of the way. From diagnosis to recovery, we prioritize your family's well-being with compassionate care and advanced technology.
-             </p>
-          </div>
-          <div className="position-absolute top-0 start-0 p-4 z-1">
-            <Link to="/" className="text-decoration-none fw-bold d-inline-flex align-items-center gap-2 text-white hover-opacity">
-              <i className="bi bi-house-door-fill fs-5"></i> Back to Home
-            </Link>
-          </div>
-        </div>
+        <AuthSidePanel
+          imageAlt="Đăng nhập"
+          title={
+            <>
+              CHĂM SÓC TẬN TÂM
+              <br />
+              VÌ TƯƠNG LAI GIA ĐÌNH BẠN.
+            </>
+          }
+          description="Đồng hành cùng sức khỏe của bạn trên từng chặng đường. Từ chẩn đoán đến phục hồi, chúng tôi luôn ưu tiên sự an tâm của gia đình bạn với dịch vụ tận tâm và công nghệ hiện đại."
+        />
 
         {/* --- Cột Form Bên Phải --- */}
-        <div className="col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5 min-vh-100" style={{ backgroundColor: '#f2f3fc' }}>
-          <main className="w-100" style={{ maxWidth: '440px' }}>
-            <div className="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+        <div className="col-12 col-lg-6 d-flex align-items-center justify-content-center p-3 p-sm-4 p-lg-5 flex-grow-1" style={{ backgroundColor: '#f2f3fc' }}>
+          <main className="w-100" style={{ maxWidth: '430px' }}>
+            <div className="card border-0 shadow-lg rounded-4 p-4 bg-white">
               
-              <div className="text-center mb-5 d-flex flex-column align-items-center">
-                 <div className="bg-st-primary rounded-circle d-flex align-items-center justify-content-center mb-3 shadow-sm" style={{ backgroundColor: '#001835', width: '60px', height: '60px' }}>
-                    <span className="text-white fw-bolder fs-3 font-manrope">H</span>
+              <div className="text-center mb-4 d-flex flex-column align-items-center">
+                 <div className="bg-st-primary rounded-circle d-flex align-items-center justify-content-center mb-2 shadow-sm" style={{ backgroundColor: '#001835', width: '52px', height: '52px' }}>
+                    <span className="text-white fw-bolder fs-4 font-manrope">H</span>
                  </div>
-                 <h2 className="fw-bold mb-0" style={{ color: '#001835', fontSize: '2rem' }}>HealthSync Portal</h2>
-                 <p className="text-muted small mt-1 mb-0 opacity-75">Sign in to access your clinical dashboard</p>
+                 <h2 className="fw-bold mb-0" style={{ color: '#001835', fontSize: '1.65rem' }}>Cổng thông tin HealthSync</h2>
+                 <p className="text-muted small mt-1 mb-0 opacity-75">Đăng nhập để truy cập hệ thống phòng khám</p>
               </div>
 
               <form onSubmit={handleLogin}>
                 <InputField
                   id="username"
                   name="username"
-                  label="Username or Email"
+                  label="Tên đăng nhập hoặc Email"
                   type="text"
                   icon="envelope"
-                  placeholder="name@example.com"
+                  placeholder="ten@example.com"
                   value={form.username}
                   onChange={handleChange}
                   error={fieldErrors.username}
                 />
 
                 <div className="d-flex justify-content-between align-items-center mt-3">
-                  <label className="form-label fw-bold text-muted small mb-1" htmlFor="password">Password</label>
-                  <Link to="/forgot-password" style={{ color: '#006a6a' }} className="text-decoration-none small fw-bold">Forgot password?</Link>
+                  <label className="form-label fw-bold text-muted small mb-1" htmlFor="password">Mật khẩu</label>
+                  <Link to="/forgot-password" style={{ color: '#006a6a' }} className="text-decoration-none small fw-bold">Quên mật khẩu?</Link>
                 </div>
                 <InputField
                   id="password"
@@ -142,7 +133,7 @@ export const LoginPage: React.FC = () => {
                   className="mt-4 shadow-sm" 
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Logging in...' : 'Sign In to Portal'}
+                  {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
                 </Button>
 
                 {/* <div className="mt-4 pt-4 border-top">
@@ -162,7 +153,7 @@ export const LoginPage: React.FC = () => {
 
               <div className="mt-4 text-center">
                 <p className="text-muted small mb-0 opacity-75">
-                  Don't have a patient account? <Link to="/register" style={{ color: '#006a6a' }} className="text-decoration-none fw-bold">Register Now</Link>
+                  Chưa có tài khoản bệnh nhân? <Link to="/register" style={{ color: '#006a6a' }} className="text-decoration-none fw-bold">Đăng ký ngay</Link>
                 </p>
               </div>
 

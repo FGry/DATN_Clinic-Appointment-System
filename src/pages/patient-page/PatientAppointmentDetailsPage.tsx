@@ -81,13 +81,13 @@ export const PatientAppointmentDetailsPage: React.FC = () => {
 
   return (
     <PatientLayout>
-      <div className="mx-auto font-manrope" style={{ maxWidth: '900px' }}>
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+      <div className="mx-auto font-manrope w-100" style={{ maxWidth: '960px' }}>
+        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 mb-md-4">
           <div>
-            <h2 className="fw-bolder mb-1" style={{ color: '#001835' }}>Chi tiết lịch khám</h2>
-            <p className="text-muted mb-0">Xem lại thông tin buổi khám sắp tới của bạn.</p>
+            <h3 className="fw-bolder mb-1" style={{ color: '#001835' }}>Chi tiết lịch khám</h3>
+            <p className="text-muted small mb-0">Xem lại thông tin buổi khám và kết quả khám bệnh của bạn.</p>
           </div>
-          <Link to="/patient/appointments" className="btn btn-link fw-bold text-decoration-none d-flex align-items-center gap-2 px-0" style={{ color: '#006a6a' }}>
+          <Link to="/patient/appointments" className="btn btn-link fw-bold text-decoration-none d-inline-flex align-items-center gap-2 px-0" style={{ color: '#006a6a' }}>
             <i className="bi bi-arrow-left"></i> Quay lại danh sách
           </Link>
         </div>
@@ -97,7 +97,7 @@ export const PatientAppointmentDetailsPage: React.FC = () => {
 
         {!loading && appointment && (
           <div className="card border-0 shadow-sm rounded-4 overflow-hidden position-relative bg-white">
-            <div className="card-header bg-white border-bottom p-4 p-md-5 d-flex justify-content-between align-items-center">
+            <div className="card-header bg-white border-bottom p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
               <div>
                 <p className="text-muted fw-bold text-uppercase mb-1" style={{ fontSize: '11px' }}>Mã lịch khám</p>
                 <span className="fw-bold" style={{ color: '#001835' }}>#APT-{String(appointment.id).padStart(6, '0')}</span>
@@ -107,11 +107,11 @@ export const PatientAppointmentDetailsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="card-body p-4 p-md-5">
-              <div className="row g-4">
+            <div className="card-body p-3 p-md-4">
+              <div className="row g-3">
                 <div className="col-md-6">
                   <div className="d-flex gap-3 align-items-start">
-                    <div className="bg-light rounded-3 d-flex align-items-center justify-content-center" style={{ width: '54px', height: '54px' }}>
+                    <div className="bg-light rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '48px', height: '48px' }}>
                       <i className="bi bi-briefcase-medical fs-4" style={{ color: '#001835' }}></i>
                     </div>
                     <div>
@@ -123,35 +123,63 @@ export const PatientAppointmentDetailsPage: React.FC = () => {
                 </div>
                 <div className="col-md-6">
                   <div className="d-flex gap-3 align-items-start">
-                    <div className="bg-light rounded-3 d-flex align-items-center justify-content-center" style={{ width: '54px', height: '54px' }}>
+                    <div className="bg-light rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '48px', height: '48px' }}>
                       <i className="bi bi-calendar-event fs-4" style={{ color: '#001835' }}></i>
                     </div>
                     <div>
                       <p className="text-muted small fw-bold mb-0">Ngày & Giờ</p>
                       <h5 className="fw-bold mb-1" style={{ color: '#001835' }}>{formatTime(appointment.appointmentTime)}</h5>
-                      <p className="mb-0 text-muted">{formatDate(appointment.appointmentDate)}</p>
+                      <p className="mb-0 text-muted small">{formatDate(appointment.appointmentDate)}</p>
                     </div>
                   </div>
                 </div>
                 <div className="col-12">
-                  <div className="bg-light p-4 rounded-3">
+                  <div className="bg-light p-3 rounded-3">
                     <p className="text-muted fw-bold small mb-1">Lý do khám</p>
                     <p className="fw-medium text-dark mb-0">{appointment.reason || 'Không có lý do được cung cấp.'}</p>
                   </div>
                 </div>
+                {(appointment.status === 'COMPLETED' || appointment.diagnosis || appointment.prescription) && (
+                  <>
+                    <div className="col-md-6">
+                      <div className="p-3 rounded-3 h-100 border" style={{ backgroundColor: '#f8fafc' }}>
+                        <p className="fw-bold small mb-1 text-uppercase" style={{ color: '#001835', fontSize: '11px' }}>
+                          <i className="bi bi-clipboard2-pulse me-1" style={{ color: '#006a6a' }}></i>Chẩn đoán của bác sĩ
+                        </p>
+                        <p className={`mb-0 small ${appointment.diagnosis ? 'fw-medium text-dark' : 'text-muted fst-italic'}`} style={{ whiteSpace: 'pre-line' }}>
+                          {appointment.diagnosis || 'Chưa có chẩn đoán.'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="col-md-6">
+                      <div className="p-3 rounded-3 h-100 border" style={{ backgroundColor: '#f0fdf9', borderColor: '#bae6fd' }}>
+                        <p className="fw-bold small mb-1 text-uppercase" style={{ color: '#001835', fontSize: '11px' }}>
+                          <i className="bi bi-capsule me-1" style={{ color: '#006a6a' }}></i>Đơn thuốc
+                        </p>
+                        <p className={`mb-0 small ${appointment.prescription ? 'fw-medium text-dark' : 'text-muted fst-italic'}`} style={{ whiteSpace: 'pre-line' }}>
+                          {appointment.prescription || 'Chưa có đơn thuốc.'}
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
                 <div className="col-12">
-                  <div className="bg-warning-subtle border-start border-4 border-warning rounded-end-3 p-4 d-flex gap-3">
+                  <div className="bg-warning-subtle border-start border-4 border-warning rounded-end-3 p-3 d-flex gap-3">
                     <i className="bi bi-info-circle-fill text-warning fs-5"></i>
                     <div>
-                      <h6 className="fw-bold text-dark mb-1">Thông báo từ phòng khám</h6>
-                      <p className="text-dark opacity-75 mb-0" style={{ fontSize: '14px' }}>Vui lòng đến trước 15 phút để hoàn tất thủ tục check-in và đo các chỉ số sinh tồn ban đầu.</p>
+                      <h6 className="fw-bold text-dark mb-1 small">Thông báo từ phòng khám</h6>
+                      <p className="text-dark opacity-75 mb-0 small">
+                        {appointment.status === 'COMPLETED'
+                          ? 'Bạn có thể mang đơn thuốc này ra quầy lễ tân để được hỗ trợ mua thuốc.'
+                          : 'Vui lòng đến trước 15 phút để hoàn tất thủ tục check-in và đo các chỉ số sinh tồn ban đầu.'}
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="card-footer bg-light bg-opacity-50 border-top p-4 p-md-5 d-flex flex-wrap gap-3 justify-content-end">
+            <div className="card-footer bg-light bg-opacity-50 border-top p-3 p-md-4 d-flex flex-wrap gap-2 justify-content-end">
               <button className="btn btn-outline-danger fw-bold px-4 rounded-3 bg-white" disabled={!canModify} onClick={handleCancel}>
                 Hủy lịch khám
               </button>

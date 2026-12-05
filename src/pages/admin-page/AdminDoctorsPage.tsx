@@ -229,13 +229,13 @@ export const AdminDoctorsPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="mx-auto" style={{ maxWidth: '1400px', minHeight: '85vh' }}>
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div className="mx-auto w-100" style={{ maxWidth: '1320px' }}>
+        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3 mb-md-4">
           <div>
             <h2 className="fw-bolder font-manrope text-dark mb-1">Quản lý Bác sĩ</h2>
-            <p className="text-muted mb-0">Quản lý danh sách bác sĩ, chuyên khoa và thông tin hành nghề.</p>
+            <p className="text-muted small mb-0">Quản lý danh sách bác sĩ, chuyên khoa và thông tin hành nghề.</p>
           </div>
-          <button className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={openCreateModal}>
+          <button className="btn fw-bold px-4 py-2 d-inline-flex align-items-center justify-content-center gap-2 rounded-3 shadow-sm text-white transition-all active-scale" style={{ backgroundColor: '#001835' }} onClick={openCreateModal}>
             <i className="bi bi-plus-lg fs-5"></i>
             Thêm Bác sĩ mới
           </button>
@@ -267,12 +267,12 @@ export const AdminDoctorsPage: React.FC = () => {
         </div> */}
 
         <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div className="card-header bg-light border-bottom p-4">
+          <div className="card-header bg-light border-bottom p-3 p-md-4">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
               <h5 className="mb-0 fw-bold font-manrope">Danh sách Bác sĩ</h5>
               <input
                 type="text"
-                className="form-control"
+                className="form-control w-100"
                 placeholder="Tìm theo bác sĩ, email, SĐT hoặc chuyên khoa..."
                 value={searchQuery}
                 onChange={(e) => {
@@ -284,16 +284,16 @@ export const AdminDoctorsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="table-responsive">
+          <div className="table-responsive d-none d-md-block">
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Bác sĩ</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Chuyên khoa</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Liên hệ</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Phí khám</th>
-                  <th className="py-3 px-4 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Kinh nghiệm</th>
-                  <th className="py-3 px-4 text-end text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Thao tác</th>
+                  <th className="py-3 px-3 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Bác sĩ</th>
+                  <th className="py-3 px-3 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Chuyên khoa</th>
+                  <th className="py-3 px-3 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Liên hệ</th>
+                  <th className="py-3 px-3 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Phí khám</th>
+                  <th className="py-3 px-3 text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Kinh nghiệm</th>
+                  <th className="py-3 px-3 text-end text-muted text-uppercase fw-bold" style={{ fontSize: '12px' }}>Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -310,13 +310,13 @@ export const AdminDoctorsPage: React.FC = () => {
                 ) : (
                   currentDoctors.map((doctor) => (
                     <tr key={doctor.id}>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="d-flex align-items-center gap-3">
                           <img
                             src={doctor.avaUrl || 'https://placehold.co/48x48'}
                             alt={doctor.fullName}
-                            className="rounded-circle border"
-                            style={{ width: '48px', height: '48px', objectFit: 'cover' }}
+                            className="rounded-circle border flex-shrink-0"
+                            style={{ width: '44px', height: '44px', objectFit: 'cover' }}
                           />
                           <div>
                             <div className="fw-bold text-dark">{doctor.fullName}</div>
@@ -324,14 +324,14 @@ export const AdminDoctorsPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-muted">{doctor.specialtyName ?? `#${doctor.specialtyId}`}</td>
-                      <td className="px-4 py-3 text-muted">
-                        <div>{doctor.email}</div>
+                      <td className="px-3 py-3 text-muted">{doctor.specialtyName ?? `#${doctor.specialtyId}`}</td>
+                      <td className="px-3 py-3 text-muted small">
+                        <div className="text-break">{doctor.email}</div>
                         <small>{doctor.phone}</small>
                       </td>
-                      <td className="px-4 py-3 text-muted">{doctor.fee.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-muted">{doctor.experience}</td>
-                      <td className="px-4 py-3 text-end">
+                      <td className="px-3 py-3 text-muted text-nowrap">{doctor.fee.toLocaleString()}</td>
+                      <td className="px-3 py-3 text-muted small">{doctor.experience}</td>
+                      <td className="px-3 py-3 text-end text-nowrap">
                         <button className="btn btn-link text-primary p-0 me-3" onClick={() => openEditModal(doctor)} title="Chỉnh sửa">
                           <i className="bi bi-pencil-square fs-5"></i>
                         </button>
@@ -348,6 +348,50 @@ export const AdminDoctorsPage: React.FC = () => {
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div className="d-md-none p-3 d-flex flex-column gap-3">
+            {loading ? (
+              <div className="text-center py-4">
+                <div className="spinner-border text-primary" role="status"></div>
+              </div>
+            ) : currentDoctors.length === 0 ? (
+              <div className="text-center py-4 text-muted">Không tìm thấy bác sĩ</div>
+            ) : (
+              currentDoctors.map((doctor) => (
+                <div key={doctor.id} className="border rounded-4 p-3 bg-white shadow-sm d-flex flex-column gap-2">
+                  <div className="d-flex justify-content-between align-items-start gap-2">
+                    <div className="d-flex align-items-center gap-3">
+                      <img
+                        src={doctor.avaUrl || 'https://placehold.co/48x48'}
+                        alt={doctor.fullName}
+                        className="rounded-circle border flex-shrink-0"
+                        style={{ width: '44px', height: '44px', objectFit: 'cover' }}
+                      />
+                      <div>
+                        <div className="fw-bold text-dark">{doctor.fullName}</div>
+                        <small className="fw-semibold" style={{ color: '#006a6a' }}>
+                          {doctor.specialtyName ?? `#${doctor.specialtyId}`}
+                        </small>
+                      </div>
+                    </div>
+                    <div className="d-flex gap-2">
+                      <button className="btn btn-sm btn-light text-primary" onClick={() => openEditModal(doctor)} title="Chỉnh sửa">
+                        <i className="bi bi-pencil-square"></i>
+                      </button>
+                      <button className="btn btn-sm btn-light text-danger" onClick={() => setDeletingId(doctor.id ?? null)} title="Xóa">
+                        <i className="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="small text-muted">
+                    <div><i className="bi bi-envelope me-1"></i>{doctor.email}</div>
+                    <div><i className="bi bi-telephone me-1"></i>{doctor.phone}</div>
+                    <div><i className="bi bi-cash me-1"></i>{doctor.fee.toLocaleString()} · {doctor.experience}</div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
 
           {totalPages > 1 && (
@@ -457,7 +501,7 @@ export const AdminDoctorsPage: React.FC = () => {
                       </select>
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Phí khám *</label>
+                      <label className="form-label fw-bold">Mức lương *</label>
                       <input
                         type="number"
                         className="form-control"
@@ -467,7 +511,7 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">Kinh nghiệm *</label>
+                      <label className="form-label fw-bold">Kinh nghiệm làm việc *</label>
                       <input
                         className="form-control"
                         value={formData.experience}
@@ -476,7 +520,7 @@ export const AdminDoctorsPage: React.FC = () => {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-bold">URL Ảnh đại diện *</label>
+                      <label className="form-label fw-bold">Ảnh đại diện *</label>
                       <input
                         className="form-control"
                         value={formData.avaUrl}

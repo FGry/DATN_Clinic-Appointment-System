@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PatientLayout } from '../../components/layout/PatientLayout';
 import { authService } from '../../services/authService';
+import { getLocalDateString } from '../../utils/dateUtils';
 import {
   type AppointmentPayload,
   type PatientAppointment,
@@ -11,17 +12,17 @@ import {
 } from '../../services/patientAppointmentService';
 
 const statusStyles: Record<string, { label: string; className: string; dot: string }> = {
-  PENDING: { label: 'Pending', className: 'text-warning-emphasis', dot: 'bg-warning' },
-  CONFIRMED: { label: 'Confirmed', className: 'text-success', dot: 'bg-success' },
-  CANCELLED: { label: 'Cancelled', className: 'text-danger', dot: 'bg-danger' },
-  REJECTED: { label: 'Rejected', className: 'text-danger', dot: 'bg-danger' },
-  COMPLETED: { label: 'Completed', className: 'text-muted', dot: 'bg-secondary' },
+  PENDING: { label: 'Chờ xác nhận', className: 'text-warning-emphasis', dot: 'bg-warning' },
+  CONFIRMED: { label: 'Đã xác nhận', className: 'text-success', dot: 'bg-success' },
+  CANCELLED: { label: 'Đã hủy', className: 'text-danger', dot: 'bg-danger' },
+  REJECTED: { label: 'Bị từ chối', className: 'text-danger', dot: 'bg-danger' },
+  COMPLETED: { label: 'Đã hoàn tất', className: 'text-muted', dot: 'bg-secondary' },
 };
 
 const formatDateTime = (appointment: PatientAppointment) => {
   const date = new Date(`${appointment.appointmentDate}T${appointment.appointmentTime}`);
-  return new Intl.DateTimeFormat('en', {
-    month: 'short',
+  return new Intl.DateTimeFormat('vi-VN', {
+    month: '2-digit',
     day: '2-digit',
     year: 'numeric',
     hour: '2-digit',
@@ -29,19 +30,37 @@ const formatDateTime = (appointment: PatientAppointment) => {
   }).format(date);
 };
 
-const getTodayDateValue = () => new Date().toISOString().split('T')[0];
+const getTodayDateValue = () => getLocalDateString();
 
-const buildHalfHourSlots = () => {
-  const slots: string[] = [];
+const buildSlotsFromSchedules = (schedules: Array<{ startTime: string; endTime: string }>) => {
+  const slotSet = new Set<string>();
 
-  for (let hour = 8; hour < 17; hour += 1) {
-    slots.push(`${String(hour).padStart(2, '0')}:00`);
-    slots.push(`${String(hour).padStart(2, '0')}:30`);
-  }
+  schedules.forEach((schedule) => {
+    const [startHour, startMinute] = schedule.startTime.split(':').map(Number);
+    const [endHour, endMinute] = schedule.endTime.split(':').map(Number);
+    if (
+      Number.isNaN(startHour) ||
+      Number.isNaN(startMinute) ||
+      Number.isNaN(endHour) ||
+      Number.isNaN(endMinute)
+    ) {
+      return;
+    }
 
-  slots.push('17:00');
+    let currentMinutes = startHour * 60 + startMinute;
+    const endMinutes = endHour * 60 + endMinute;
 
-  return slots;
+    while (currentMinutes < endMinutes) {
+      const hour = Math.floor(currentMinutes / 60);
+      const minute = currentMinutes % 60;
+      if (hour !== 12) {
+        slotSet.add(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+      }
+      currentMinutes += 30;
+    }
+  });
+
+  return Array.from(slotSet).sort();
 };
 
 export const PatientAppointmentsPage: React.FC = () => {
@@ -67,7 +86,7 @@ export const PatientAppointmentsPage: React.FC = () => {
       setAppointments(appointmentData);
       setDoctors(doctorData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load appointments');
+      setError(err instanceof Error ? err.message : 'Không thể tải danh sách lịch khám');
     } finally {
       setLoading(false);
     }
@@ -101,8 +120,8 @@ export const PatientAppointmentsPage: React.FC = () => {
       <div className="mx-auto font-manrope" style={{ maxWidth: '1200px' }}>
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
           <div>
-            <h2 className="fw-bolder mb-1" style={{ color: '#001835' }}>My Appointments</h2>
-            <p className="text-muted mb-0">Manage your scheduled visits and clinical history with MedClinic specialists.</p>
+            <h2 className="fw-bolder mb-1" style={{ color: '#001835' }}>Lịch khám của tôi</h2>
+            <p className="text-muted mb-0">Quản lý lịch hẹn và lịch sử khám bệnh với các bác sĩ chuyên khoa.</p>
           </div>
           <button
             className="btn fw-bold px-4 py-2 d-flex align-items-center gap-2 rounded-3 shadow-sm text-white"
@@ -114,7 +133,7 @@ export const PatientAppointmentsPage: React.FC = () => {
               }
             }}
           >
-            <i className="bi bi-calendar-plus fs-5"></i> Book New Appointment
+            <i className="bi bi-calendar-plus fs-5"></i> Đặt lịch khám mới
           </button>
         </div>
 
@@ -122,39 +141,39 @@ export const PatientAppointmentsPage: React.FC = () => {
           <div className="d-flex flex-wrap align-items-end gap-3">
             <div className="d-flex align-items-center gap-2 fw-bold me-2" style={{ color: '#006a6a' }}>
               <i className="bi bi-funnel fs-5"></i>
-              <span>Filter by History</span>
+              <span>Lọc lịch sử</span>
             </div>
             <div>
-              <label className="form-label small text-muted fw-bold text-uppercase mb-1">Month</label>
+              <label className="form-label small text-muted fw-bold text-uppercase mb-1">Tháng</label>
               <select className="form-select bg-light border-0 fw-medium" value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)}>
-                <option value="ALL">All Months</option>
+                <option value="ALL">Tất cả các tháng</option>
                 {Array.from({ length: 12 }, (_, index) => (
-                  <option key={index + 1} value={index + 1}>{new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date(2024, index, 1))}</option>
+                  <option key={index + 1} value={index + 1}>Tháng {index + 1}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="form-label small text-muted fw-bold text-uppercase mb-1">Year</label>
+              <label className="form-label small text-muted fw-bold text-uppercase mb-1">Năm</label>
               <select className="form-select bg-light border-0 fw-medium" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)}>
-                <option value="ALL">All Years</option>
+                <option value="ALL">Tất cả các năm</option>
                 {years.map((year) => <option key={year} value={year}>{year}</option>)}
               </select>
             </div>
             <div>
-              <label className="form-label small text-muted fw-bold text-uppercase mb-1">Status</label>
+              <label className="form-label small text-muted fw-bold text-uppercase mb-1">Trạng thái</label>
               <select className="form-select bg-light border-0 fw-medium" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-                <option value="ALL">All Status</option>
-                <option value="PENDING">Pending</option>
-                <option value="CONFIRMED">Confirmed</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="CANCELLED">Cancelled</option>
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="PENDING">Chờ xác nhận</option>
+                <option value="CONFIRMED">Đã xác nhận</option>
+                <option value="COMPLETED">Đã hoàn tất</option>
+                <option value="CANCELLED">Đã hủy</option>
               </select>
             </div>
             <button className="btn btn-outline-secondary fw-bold rounded-3 bg-white ms-auto" onClick={() => {
               setStatusFilter('ALL');
               setMonthFilter('ALL');
               setYearFilter('ALL');
-            }}>Reset</button>
+            }}>Đặt lại</button>
           </div>
         </div>
 
@@ -165,19 +184,19 @@ export const PatientAppointmentsPage: React.FC = () => {
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr className="text-uppercase small fw-bold text-muted">
-                  <th className="py-3 px-4">Date & Time</th>
-                  <th className="py-3 px-4">Doctor</th>
-                  <th className="py-3 px-4">Specialty</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-end">Actions</th>
+                  <th className="py-3 px-4">Ngày & Giờ</th>
+                  <th className="py-3 px-4">Bác sĩ</th>
+                  <th className="py-3 px-4">Chuyên khoa</th>
+                  <th className="py-3 px-4">Trạng thái</th>
+                  <th className="py-3 px-4 text-end">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
                 {loading && (
-                  <tr><td colSpan={5} className="text-center text-muted py-5">Loading appointments...</td></tr>
+                  <tr><td colSpan={5} className="text-center text-muted py-5">Đang tải danh sách lịch khám...</td></tr>
                 )}
                 {!loading && filteredAppointments.length === 0 && (
-                  <tr><td colSpan={5} className="text-center text-muted py-5">No appointments found.</td></tr>
+                  <tr><td colSpan={5} className="text-center text-muted py-5">Không tìm thấy lịch khám nào.</td></tr>
                 )}
                 {!loading && filteredAppointments.map((appointment) => {
                   const style = statusStyles[appointment.status] ?? statusStyles.PENDING;
@@ -193,7 +212,7 @@ export const PatientAppointmentsPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-4 text-end">
                         <Link to={`/patient/appointments/${appointment.id}`} className="btn btn-sm fw-bold px-3 py-2 rounded-3 text-white shadow-sm" style={{ backgroundColor: '#001835' }}>
-                          View Details
+                          Xem chi tiết
                         </Link>
                       </td>
                     </tr>
@@ -256,8 +275,13 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
     }
 
     setPayload((current) => {
-      const preferredDoctorExists = preferredDoctorId ? doctors.some((doctor) => doctor.id === preferredDoctorId) : false;
-      const nextDoctorId = preferredDoctorExists ? preferredDoctorId : current.doctorId || doctors[0].id;
+      const preferredDoctorExists = Boolean(
+        preferredDoctorId && doctors.some((doctor) => doctor.id === preferredDoctorId),
+      );
+      const nextDoctorId =
+        preferredDoctorId && preferredDoctorExists
+          ? preferredDoctorId
+          : current.doctorId || doctors[0].id;
 
       return {
         ...current,
@@ -281,17 +305,25 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
       setScheduleError('');
 
       try {
-        const appointmentData = await patientAppointmentApi.getAppointments();
+        const [scheduleData, appointmentData] = await Promise.all([
+          patientAppointmentApi.getDoctorSchedules(payload.doctorId, payload.appointmentDate),
+          patientAppointmentApi.getAppointments(),
+        ]);
 
         if (cancelled) {
           return;
         }
 
-        const nextSlots = buildHalfHourSlots();
+        const nextSlots = buildSlotsFromSchedules(scheduleData);
 
         const nextBookedSlots = appointmentData
           .filter((appointment) => {
-            return appointment.doctorId === payload.doctorId && appointment.appointmentDate === payload.appointmentDate;
+            return (
+              appointment.doctorId === payload.doctorId &&
+              appointment.appointmentDate === payload.appointmentDate &&
+              appointment.status !== 'CANCELLED' &&
+              appointment.status !== 'REJECTED'
+            );
           })
           .map((appointment) => appointment.appointmentTime.slice(0, 5));
 
@@ -305,7 +337,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
         if (!cancelled) {
           setAvailableSlots([]);
           setBookedSlots([]);
-          setScheduleError(err instanceof Error ? err.message : 'Unable to load doctor availability');
+          setScheduleError(err instanceof Error ? err.message : 'Không thể tải lịch trống của bác sĩ');
         }
       } finally {
         if (!cancelled) {
@@ -344,13 +376,13 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
 
     if (!availableSlots.includes(payload.appointmentTime)) {
       setSaving(false);
-      setError('Please choose an available time slot.');
+      setError('Vui lòng chọn khung giờ khám còn trống.');
       return;
     }
 
     if (bookedSlotSet.has(payload.appointmentTime)) {
       setSaving(false);
-      setError('That time slot has already been booked. Please choose another slot.');
+      setError('Khung giờ này đã có người đặt. Vui lòng chọn khung giờ khác.');
       return;
     }
 
@@ -358,7 +390,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
       await patientAppointmentApi.createAppointment(payload);
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create appointment');
+      setError(err instanceof Error ? err.message : 'Không thể đặt lịch khám');
     } finally {
       setSaving(false);
     }
@@ -371,44 +403,44 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
         <div className="modal-dialog modal-dialog-centered modal-lg">
           <form className="modal-content border-0 shadow-lg rounded-4 overflow-hidden" onSubmit={handleSubmit}>
             <div className="modal-header bg-white py-4 px-4 border-bottom">
-              <h4 className="modal-title fw-bolder" style={{ color: '#001835' }}>Book New Appointment</h4>
+              <h4 className="modal-title fw-bolder" style={{ color: '#001835' }}>Đặt lịch khám mới</h4>
               <button type="button" className="btn-close" onClick={onClose}></button>
             </div>
             <div className="modal-body p-4">
               {error && <div className="alert alert-danger">{error}</div>}
               <div className="mb-3">
-                <label className="form-label fw-bold text-muted small">Patient Name</label>
-                <input className="form-control bg-light" value={session?.username ?? 'Current patient'} disabled />
+                <label className="form-label fw-bold text-muted small">Tên bệnh nhân</label>
+                <input className="form-control bg-light" value={session?.username ?? 'Bệnh nhân hiện tại'} disabled />
               </div>
               <div className="row g-3">
                 <div className="col-md-6">
-                  <label className="form-label fw-bold text-muted small">Specialty</label>
+                  <label className="form-label fw-bold text-muted small">Chuyên khoa</label>
                   <input className="form-control bg-light" value={selectedDoctor?.specialtyName ?? ''} disabled />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label fw-bold text-muted small">Preferred Doctor</label>
+                  <label className="form-label fw-bold text-muted small">Bác sĩ mong muốn</label>
                   <select
                     className="form-select"
                     required
                     value={payload.doctorId || ''}
                     onChange={(event) => handleDoctorChange(Number(event.target.value))}
                   >
-                    <option value="">Select Doctor</option>
+                    <option value="">Chọn bác sĩ</option>
                     {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.fullName}</option>)}
                   </select>
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label fw-bold text-muted small">Appointment Date</label>
+                  <label className="form-label fw-bold text-muted small">Ngày khám</label>
                   <input className="form-control" type="date" min={today} required value={payload.appointmentDate} onChange={(event) => handleDateChange(event.target.value)} />
                 </div>
                 <div className="col-12">
-                  <label className="form-label fw-bold text-muted small">Preferred Time</label>
+                  <label className="form-label fw-bold text-muted small">Giờ khám</label>
                   {scheduleLoading ? (
-                    <div className="border rounded-3 p-3 text-muted small">Loading available slots...</div>
+                    <div className="border rounded-3 p-3 text-muted small">Đang tải danh sách ca khám...</div>
                   ) : scheduleError ? (
                     <div className="alert alert-warning mb-0">{scheduleError}</div>
                   ) : availableSlots.length === 0 ? (
-                    <div className="border rounded-3 p-3 text-muted small">No available schedule found for this doctor on the selected date.</div>
+                    <div className="border rounded-3 p-3 text-muted small">Bác sĩ này hiện chưa có lịch khám cho ngày hôm nay</div>
                   ) : (
                     <div className="d-flex flex-wrap gap-2">
                       {availableSlots.map((slot) => {
@@ -436,19 +468,19 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
                   )}
                 </div>
                 <div className="col-12">
-                  <label className="form-label fw-bold text-muted small">Reason for Visit</label>
-                  <textarea className="form-control" rows={3} placeholder="Please describe your symptoms or concerns..." value={payload.reason} onChange={(event) => setPayload((current) => ({ ...current, reason: event.target.value }))}></textarea>
+                  <label className="form-label fw-bold text-muted small">Lý do khám</label>
+                  <textarea className="form-control" rows={3} placeholder="Vui lòng mô tả triệu chứng hoặc vấn đề sức khỏe của bạn..." value={payload.reason} onChange={(event) => setPayload((current) => ({ ...current, reason: event.target.value }))}></textarea>
                 </div>
               </div>
               <div className="bg-success-subtle border-start border-4 border-success p-3 rounded-end-3 d-flex gap-3 mt-4">
                 <i className="bi bi-info-circle text-success"></i>
-                <small className="text-success-emphasis fw-medium">Please arrive 15 minutes before your scheduled time for initial vitals screening.</small>
+                <small className="text-success-emphasis fw-medium">Vui lòng đến trước 15 phút để hoàn tất thủ tục check-in và đo chỉ số sinh tồn ban đầu.</small>
               </div>
             </div>
             <div className="modal-footer bg-light py-3 px-4 border-top-0">
-              <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={onClose}>Cancel</button>
+              <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={onClose}>Hủy</button>
               <button type="submit" className="btn text-white fw-bold px-4 rounded-3 shadow-sm" style={{ backgroundColor: '#001835' }} disabled={saving || doctors.length === 0 || !payload.doctorId || !payload.appointmentDate || !payload.appointmentTime || !availableSlots.includes(payload.appointmentTime) || bookedSlotSet.has(payload.appointmentTime) || scheduleLoading}>
-                {saving ? 'Creating...' : 'Create Appointment'} <i className="bi bi-arrow-right ms-2"></i>
+                {saving ? 'Đang đặt lịch...' : 'Xác nhận đặt lịch'} <i className="bi bi-arrow-right ms-2"></i>
               </button>
             </div>
           </form>

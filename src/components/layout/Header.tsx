@@ -9,7 +9,7 @@ export const Header: React.FC = () => {
       <nav className="navbar navbar-expand-md py-3 container">
         {/* Thương hiệu */}
         <Link to="/" className="navbar-brand fs-4 fw-bold text-st-primary mb-0">
-          St. Jude Medical
+          Phòng khám Minh Ngọc
         </Link>
         
         {/* Liên kết điều hướng */}

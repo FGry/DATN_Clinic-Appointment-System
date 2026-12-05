@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { receptionistService } from '../../services/receptionistService';
 import type { DoctorScheduleResponse, AdminDoctorResponse } from '../../services/receptionistService';
 import { ToastNotification, type ToastType } from '../../components/common/ToastNotification';
+import { getLocalDateString, parseLocalDate } from '../../utils/dateUtils';
 
 export const ReceptionListPage: React.FC = () => {
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -12,7 +13,7 @@ export const ReceptionListPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<AdminDoctorResponse[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(getLocalDateString());
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
   const [showModal, setShowModal] = useState(false);
@@ -22,7 +23,7 @@ export const ReceptionListPage: React.FC = () => {
 
   const [formData, setFormData] = useState({
     doctorId: 0,
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateString(),
     startTime: '08:00',
     endTime: '12:00'
   });
@@ -115,7 +116,7 @@ export const ReceptionListPage: React.FC = () => {
       setEditingSchedule(null);
       setFormData({
         doctorId: 0,
-        date: new Date().toISOString().split('T')[0],
+        date: getLocalDateString(),
         startTime: '08:00',
         endTime: '12:00'
       });
@@ -131,25 +132,25 @@ export const ReceptionListPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Manual Validation
-    if (formData.doctorId <= 0) return showToast('Please select a doctor', 'error');
-    if (!formData.date) return showToast('Please select a date', 'error');
-    if (!formData.startTime) return showToast('Please select a start time', 'error');
-    if (!formData.endTime) return showToast('Please select an end time', 'error');
+    // Kiểm tra dữ liệu đầu vào
+    if (formData.doctorId <= 0) return showToast('Vui lòng chọn bác sĩ', 'error');
+    if (!formData.date) return showToast('Vui lòng chọn ngày làm việc', 'error');
+    if (!formData.startTime) return showToast('Vui lòng chọn giờ bắt đầu', 'error');
+    if (!formData.endTime) return showToast('Vui lòng chọn giờ kết thúc', 'error');
 
     try {
       if (editingSchedule) {
         await receptionistService.updateSchedule(editingSchedule.id, formData);
-        showToast('Schedule updated successfully!');
+        showToast('Cập nhật lịch làm việc thành công!');
       } else {
         await receptionistService.createSchedule(formData);
-        showToast('Schedule created successfully!');
+        showToast('Tạo lịch làm việc thành công!');
       }
       setShowModal(false);
       fetchSchedules();
     } catch (error: any) {
       console.error('Failed to save schedule:', error);
-      showToast(error.message || 'Failed to save schedule', 'error');
+      showToast(error.message || 'Lưu lịch làm việc thất bại', 'error');
     }
   };
 
@@ -163,11 +164,11 @@ export const ReceptionListPage: React.FC = () => {
     try {
       await receptionistService.deleteSchedule(deleteTarget.id);
       setSchedules(prev => prev.filter(s => s.id !== deleteTarget.id));
-      showToast('Schedule deleted successfully!');
+      showToast('Xóa lịch làm việc thành công!');
       setDeleteTarget(null);
     } catch (error) {
       console.error('Failed to delete schedule:', error);
-      showToast('Failed to delete schedule', 'error');
+      showToast('Xóa lịch làm việc thất bại', 'error');
     }
   };
 
@@ -185,10 +186,10 @@ export const ReceptionListPage: React.FC = () => {
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-4">
           <div>
             <div className="d-flex align-items-center gap-2 mb-2">
-              <span className="badge rounded-pill px-3 py-1 text-uppercase fw-bold" style={{ backgroundColor: 'rgba(0, 106, 106, 0.1)', color: '#006a6a', fontSize: '10px', letterSpacing: '1px' }}>Operations</span>
+              <span className="badge rounded-pill px-3 py-1 text-uppercase fw-bold" style={{ backgroundColor: 'rgba(0, 106, 106, 0.1)', color: '#006a6a', fontSize: '10px', letterSpacing: '1px' }}>Vận hành</span>
             </div>
-            <h2 className="fw-bolder mb-1" style={{ color: '#001835', fontSize: '2.25rem' }}>Doctor Schedules</h2>
-            <p className="text-muted mb-0 opacity-75">Manage and monitor medical staff working hours and shift distribution.</p>
+            <h2 className="fw-bolder mb-1" style={{ color: '#001835', fontSize: '2.25rem' }}>Lịch làm việc bác sĩ</h2>
+            <p className="text-muted mb-0 opacity-75">Quản lý và theo dõi giờ làm việc, phân bổ ca trực của đội ngũ bác sĩ.</p>
           </div>
 
           <div className="d-flex align-items-center gap-3">
@@ -198,21 +199,21 @@ export const ReceptionListPage: React.FC = () => {
               style={{ backgroundColor: '#001835', color: 'white', height: '46px' }}
             >
               <i className="bi bi-plus-lg fs-5"></i>
-              <span>Create Schedule</span>
+              <span>Tạo lịch làm việc</span>
             </button>
             <div className="bg-white p-1 rounded-3 d-flex border shadow-sm" style={{ height: '46px' }}>
               <button
                 className="btn btn-sm px-4 fw-bold rounded-2 transition-all d-flex align-items-center"
                 style={{ backgroundColor: '#001835', color: 'white', fontSize: '14px' }}
               >
-                <i className="bi bi-list-ul me-2"></i> List
+                <i className="bi bi-list-ul me-2"></i> Danh sách
               </button>
               <Link
                 to="/reception/schedule/timeline"
                 className="btn btn-sm text-muted border-0 px-4 fw-bold hover-bg-light transition-all rounded-2 d-flex align-items-center"
                 style={{ fontSize: '14px' }}
               >
-                <i className="bi bi-calendar-range me-2"></i> Timeline
+                <i className="bi bi-calendar-range me-2"></i> Dòng thời gian
               </Link>
             </div>
           </div>
@@ -222,13 +223,13 @@ export const ReceptionListPage: React.FC = () => {
         <div className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
           <div className="row g-4 align-items-end">
             <div className="col-lg-8 col-md-7">
-              <label className="form-label fw-bold text-muted small mb-2 text-uppercase ps-1" style={{ fontSize: '10px', letterSpacing: '1px' }}>Search Doctor</label>
+              <label className="form-label fw-bold text-muted small mb-2 text-uppercase ps-1" style={{ fontSize: '10px', letterSpacing: '1px' }}>Tìm kiếm bác sĩ</label>
               <div className="input-group group-custom shadow-sm rounded-3 overflow-hidden">
                 <span className="input-group-text bg-light border-0 ps-3"><i className="bi bi-search text-muted"></i></span>
                 <input
                   type="text"
                   className="form-control bg-light border-0 py-2.5 shadow-none"
-                  placeholder="Filter by doctor name..."
+                  placeholder="Lọc theo tên bác sĩ..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   style={{ fontSize: '15px' }}
@@ -236,7 +237,7 @@ export const ReceptionListPage: React.FC = () => {
               </div>
             </div>
             <div className="col-lg-4 col-md-5">
-              <label className="form-label fw-bold text-muted small mb-2 text-uppercase ps-1" style={{ fontSize: '10px', letterSpacing: '1px' }}>Filter by Date</label>
+              <label className="form-label fw-bold text-muted small mb-2 text-uppercase ps-1" style={{ fontSize: '10px', letterSpacing: '1px' }}>Lọc theo ngày</label>
               <div 
                 className="input-group group-custom shadow-sm rounded-3 overflow-hidden cursor-pointer"
                 onClick={() => dateInputRef.current?.showPicker()}
@@ -276,10 +277,10 @@ export const ReceptionListPage: React.FC = () => {
             <table className="table table-hover align-middle mb-0">
               <thead style={{ backgroundColor: '#f8fafd' }}>
                 <tr className="text-uppercase small fw-bold text-muted" style={{ letterSpacing: '1px' }}>
-                  <th className="py-4 px-4">Doctor Info</th>
-                  <th className="py-4 px-4">Scheduled Date</th>
-                  <th className="py-4 px-4">Working Hours</th>
-                  <th className="py-4 px-4 text-end">Actions</th>
+                  <th className="py-4 px-4">Thông tin bác sĩ</th>
+                  <th className="py-4 px-4">Ngày làm việc</th>
+                  <th className="py-4 px-4">Giờ làm việc</th>
+                  <th className="py-4 px-4 text-end">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="border-top-0">
@@ -287,7 +288,7 @@ export const ReceptionListPage: React.FC = () => {
                   <tr>
                     <td colSpan={4} className="text-center py-5">
                       <div className="spinner-border text-teal" role="status">
-                        <span className="visually-hidden">Loading...</span>
+                        <span className="visually-hidden">Đang tải...</span>
                       </div>
                     </td>
                   </tr>
@@ -307,9 +308,9 @@ export const ReceptionListPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <div className="fw-bold text-dark mb-1" style={{ fontSize: '15px' }}>{new Date(item.date).toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                        <div className="fw-bold text-dark mb-1" style={{ fontSize: '15px' }}>{parseLocalDate(item.date).toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
                         <span className="badge bg-light text-dark-emphasis border-0 fw-semibold" style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '6px' }}>
-                          Specific Date
+                          Ngày cụ thể
                         </span>
                       </td>
                       <td className="px-4 py-4">
@@ -325,13 +326,13 @@ export const ReceptionListPage: React.FC = () => {
                           <i 
                             className="bi bi-pencil-square fs-5 text-primary transition-all" 
                             onClick={() => handleOpenModal(item)}
-                            title="Edit"
+                            title="Chỉnh sửa"
                             style={{ cursor: 'pointer' }}
                           ></i>
                           <i 
                             className="bi bi-trash3 fs-5 text-danger transition-all" 
                             onClick={() => handleDelete(item)}
-                            title="Delete"
+                            title="Xóa"
                             style={{ cursor: 'pointer' }}
                           ></i>
                         </div>
@@ -341,7 +342,7 @@ export const ReceptionListPage: React.FC = () => {
                 ) : (
                   <tr>
                     <td colSpan={4} className="text-center py-5 text-muted">
-                      No matching schedules found.
+                      Không tìm thấy lịch làm việc phù hợp.
                     </td>
                   </tr>
                 )}
@@ -353,7 +354,7 @@ export const ReceptionListPage: React.FC = () => {
           {totalPages > 1 && (
             <div className="card-footer bg-white border-top p-4 d-flex justify-content-between align-items-center">
               <span className="text-muted small">
-                Showing {currentSchedules.length} of {filteredSchedules.length} schedules
+                Hiển thị {currentSchedules.length} / {filteredSchedules.length} lịch làm việc
               </span>
               <div className="d-flex gap-2">
                 <button
@@ -361,7 +362,7 @@ export const ReceptionListPage: React.FC = () => {
                   onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                   disabled={currentPage === 1}
                 >
-                  Previous
+                  Trước
                 </button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button
@@ -378,7 +379,7 @@ export const ReceptionListPage: React.FC = () => {
                   onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                   disabled={currentPage === totalPages}
                 >
-                  Next
+                  Sau
                 </button>
               </div>
             </div>
@@ -399,9 +400,9 @@ export const ReceptionListPage: React.FC = () => {
                       </div>
                       <div>
                         <h6 className="modal-title font-manrope fw-bolder mb-0" style={{ color: '#001835' }}>
-                          {editingSchedule ? 'Update Schedule' : 'Create Schedule'}
+                          {editingSchedule ? 'Cập nhật lịch làm việc' : 'Tạo lịch làm việc'}
                         </h6>
-                        <p className="text-muted mb-0" style={{ fontSize: '10px' }}>Configure working hours.</p>
+                        <p className="text-muted mb-0" style={{ fontSize: '10px' }}>Thiết lập khung giờ làm việc.</p>
                       </div>
                     </div>
                     <button type="button" className="btn-close shadow-none small" style={{ fontSize: '0.75rem' }} onClick={() => setShowModal(false)}></button>
@@ -409,7 +410,7 @@ export const ReceptionListPage: React.FC = () => {
                   <div className="modal-body p-4 px-5 pt-0" style={{ overflow: 'visible' }}>
                     <form onSubmit={handleSubmit} className="row g-3" noValidate>
                       <div className="col-12">
-                        <label htmlFor="doctorId" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Select Doctor</label>
+                        <label htmlFor="doctorId" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Chọn bác sĩ</label>
                         <select
                           name="doctorId"
                           id="doctorId"
@@ -419,7 +420,7 @@ export const ReceptionListPage: React.FC = () => {
                           required
                           style={{ height: '45px', fontSize: '14px' }}
                         >
-                          <option value="0">Choose a doctor...</option>
+                          <option value="0">Chọn bác sĩ...</option>
                           {doctors.map(doc => (
                             <option key={doc.id} value={doc.id}>{doc.fullName}</option>
                           ))}
@@ -427,7 +428,7 @@ export const ReceptionListPage: React.FC = () => {
                       </div>
 
                       <div className="col-12">
-                        <label htmlFor="date" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Scheduled Date</label>
+                        <label htmlFor="date" className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Ngày làm việc</label>
                         <div 
                           className="bg-light rounded-3 px-3 d-flex align-items-center cursor-pointer" 
                           style={{ height: '45px' }}
@@ -452,7 +453,7 @@ export const ReceptionListPage: React.FC = () => {
                       </div>
 
                       <div className="col-md-6">
-                        <label className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Start Time</label>
+                        <label className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Giờ bắt đầu</label>
                         <div className="time-picker-container">
                           <div
                             className="form-control bg-light border-0 shadow-none rounded-3 px-3 d-flex align-items-center cursor-pointer"
@@ -498,7 +499,7 @@ export const ReceptionListPage: React.FC = () => {
                       </div>
 
                       <div className="col-md-6">
-                        <label className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>End Time</label>
+                        <label className="form-label fw-bold text-muted mb-1" style={{ fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Giờ kết thúc</label>
                         <div className="time-picker-container">
                           <div
                             className="form-control bg-light border-0 shadow-none rounded-3 px-3 d-flex align-items-center cursor-pointer"
@@ -534,9 +535,9 @@ export const ReceptionListPage: React.FC = () => {
 
                       <div className="col-12 mt-4">
                         <div className="d-flex gap-2">
-                          <button type="button" className="btn btn-light fw-bold px-4 py-2 rounded-3 flex-grow-1 border-0" style={{ fontSize: '13px' }} onClick={() => setShowModal(false)}>Cancel</button>
+                          <button type="button" className="btn btn-light fw-bold px-4 py-2 rounded-3 flex-grow-1 border-0" style={{ fontSize: '13px' }} onClick={() => setShowModal(false)}>Hủy</button>
                           <button type="submit" className="btn text-white fw-bold px-4 py-2 rounded-3 flex-grow-1 shadow-teal transition-all active-scale" style={{ backgroundColor: '#006a6a', fontSize: '13px' }}>
-                            {editingSchedule ? 'Update' : 'Save'}
+                            {editingSchedule ? 'Cập nhật' : 'Lưu'}
                           </button>
                         </div>
                       </div>
@@ -558,11 +559,11 @@ export const ReceptionListPage: React.FC = () => {
                     <div className="bg-danger-subtle rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4" style={{ width: '80px', height: '80px' }}>
                       <i className="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
                     </div>
-                    <h4 className="fw-bolder mb-2" style={{ color: '#001835' }}>Confirm Delete</h4>
-                    <p className="text-muted mb-4 px-3">Are you sure you want to delete the schedule for <span className="fw-bold text-dark">{deleteTarget.doctorName}</span> on <span className="fw-bold text-dark">{deleteTarget.date}</span>?</p>
+                    <h4 className="fw-bolder mb-2" style={{ color: '#001835' }}>Xác nhận xóa</h4>
+                    <p className="text-muted mb-4 px-3">Bạn có chắc chắn muốn xóa lịch làm việc của <span className="fw-bold text-dark">{deleteTarget.doctorName}</span> ngày <span className="fw-bold text-dark">{deleteTarget.date}</span> không?</p>
                     <div className="d-flex gap-3">
-                      <button className="btn btn-light fw-bold px-4 py-2.5 rounded-4 flex-grow-1 border-0" onClick={() => setDeleteTarget(null)}>Cancel</button>
-                      <button className="btn btn-danger fw-bold px-4 py-2.5 rounded-4 flex-grow-1 shadow-sm transition-all active-scale" onClick={() => confirmDelete()}>Delete Now</button>
+                      <button className="btn btn-light fw-bold px-4 py-2.5 rounded-4 flex-grow-1 border-0" onClick={() => setDeleteTarget(null)}>Hủy</button>
+                      <button className="btn btn-danger fw-bold px-4 py-2.5 rounded-4 flex-grow-1 shadow-sm transition-all active-scale" onClick={() => confirmDelete()}>Xóa ngay</button>
                     </div>
                   </div>
                 </div>
