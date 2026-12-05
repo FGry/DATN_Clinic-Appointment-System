@@ -217,6 +217,7 @@ public class ReceptionistServiceImpl implements IReceptionistService {
                 .appointmentTime(appointment.getAppointmentTime())
                 .reason(appointment.getReason())
                 .diagnosis(appointment.getDiagnosis())
+                .prescription(appointment.getPrescription())
                 .status(appointment.getStatus())
                 .build();
     }

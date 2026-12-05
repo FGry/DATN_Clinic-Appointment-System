@@ -21,4 +21,7 @@ public class DoctorAppointmentStatusUpdateRequest {
 
     @Size(max = 2000, message = "Chẩn đoán không được vượt quá 2000 ký tự")
     String diagnosis;
+
+    @Size(max = 2000, message = "Đơn thuốc không được vượt quá 2000 ký tự")
+    String prescription;
 }

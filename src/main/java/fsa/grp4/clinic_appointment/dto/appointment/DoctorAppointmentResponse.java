@@ -1,6 +1,9 @@
 package fsa.grp4.clinic_appointment.dto.appointment;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -19,6 +22,9 @@ public class DoctorAppointmentResponse {
     String patientName;
     String serviceType;
     String diagnosis;
+    String prescription;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    LocalDate appointmentDate;
     LocalTime time;
     String status;
 }

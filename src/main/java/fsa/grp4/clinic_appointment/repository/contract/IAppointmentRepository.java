@@ -13,6 +13,7 @@ import java.util.List;
 public interface IAppointmentRepository extends JpaRepository<Appointment, Integer> {
     long countByDoctorIdAndAppointmentDate(int doctorId, LocalDate date);
     List<Appointment> findByDoctorIdAndAppointmentDateOrderByAppointmentTimeAsc(int doctorId, LocalDate date);
+    List<Appointment> findByDoctorIdOrderByAppointmentDateAscAppointmentTimeAsc(int doctorId);
     long countByDoctorIdAndAppointmentDateAndStatus(int doctorId, LocalDate date, AppointmentStatus status);
     @Query("SELECT COUNT(DISTINCT a.patient.id) FROM Appointment a WHERE a.doctor.id = :doctorId")
     long countDistinctPatientsByDoctorId(@Param("doctorId") int doctorId);

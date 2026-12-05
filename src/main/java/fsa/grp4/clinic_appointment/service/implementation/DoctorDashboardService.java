@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -40,18 +41,16 @@ public class DoctorDashboardService {
     }
 
     public List<DoctorAppointmentResponse> getTodaySchedule(int doctorId) {
-        LocalDate today = LocalDate.now();
-        List<Appointment> list = appointmentRepository
-                .findByDoctorIdAndAppointmentDateOrderByAppointmentTimeAsc(doctorId, today);
+        return getSchedule(doctorId, LocalDate.now(), false);
+    }
 
-        return list.stream().map(app -> DoctorAppointmentResponse.builder()
-                .id(app.getId())
-                .patientName(app.getPatient().getFullName())
-                .time(app.getAppointmentTime())
-                .status(app.getStatus().name())
-                .serviceType(app.getReason())
-            .diagnosis(app.getDiagnosis())
-                .build()).toList();
+    public List<DoctorAppointmentResponse> getSchedule(int doctorId, LocalDate date, boolean all) {
+        List<Appointment> list = all
+                ? appointmentRepository.findByDoctorIdOrderByAppointmentDateAscAppointmentTimeAsc(doctorId)
+                : appointmentRepository.findByDoctorIdAndAppointmentDateOrderByAppointmentTimeAsc(
+                        doctorId, date != null ? date : LocalDate.now());
+
+        return list.stream().map(this::toDoctorAppointmentResponse).toList();
     }
 
     public List<DoctorPatientListResponse> getTodayPatients(int doctorId) {
@@ -93,27 +92,49 @@ public class DoctorDashboardService {
             throw new IllegalArgumentException("Bác sĩ chỉ có thể đánh dấu lịch khám là HOÀN THÀNH");
         }
 
+        LocalDateTime scheduledAt = LocalDateTime.of(appointment.getAppointmentDate(), appointment.getAppointmentTime());
+        if (LocalDateTime.now().isBefore(scheduledAt)) {
+            throw new ConflictException("Chưa đến giờ khám, chưa thể hoàn tất lịch hẹn.");
+        }
+
         String incomingDiagnosis = request.getDiagnosis();
         if (incomingDiagnosis != null) {
             incomingDiagnosis = incomingDiagnosis.trim();
             appointment.setDiagnosis(incomingDiagnosis.isEmpty() ? null : incomingDiagnosis);
         }
 
+        String incomingPrescription = request.getPrescription();
+        if (incomingPrescription != null) {
+            incomingPrescription = incomingPrescription.trim();
+            appointment.setPrescription(incomingPrescription.isEmpty() ? null : incomingPrescription);
+        }
+
         String diagnosisForCompletion = appointment.getDiagnosis();
         if (diagnosisForCompletion == null || diagnosisForCompletion.trim().isEmpty()) {
-            throw new IllegalArgumentException("Cần nhập chuẩn đoán trước khi hoàn thành lịch khám");
+            throw new IllegalArgumentException("Cần nhập chẩn đoán trước khi hoàn thành lịch khám");
+        }
+
+        String prescriptionForCompletion = appointment.getPrescription();
+        if (prescriptionForCompletion == null || prescriptionForCompletion.trim().isEmpty()) {
+            throw new IllegalArgumentException("Cần nhập đơn thuốc trước khi hoàn thành lịch khám");
         }
 
         appointment.setStatus(request.getStatus());
         Appointment savedAppointment = appointmentRepository.save(appointment);
 
+        return toDoctorAppointmentResponse(savedAppointment);
+    }
+
+    private DoctorAppointmentResponse toDoctorAppointmentResponse(Appointment app) {
         return DoctorAppointmentResponse.builder()
-                .id(savedAppointment.getId())
-                .patientName(savedAppointment.getPatient().getFullName())
-                .serviceType(savedAppointment.getReason())
-                .diagnosis(savedAppointment.getDiagnosis())
-                .time(savedAppointment.getAppointmentTime())
-                .status(savedAppointment.getStatus().name())
+                .id(app.getId())
+                .patientName(app.getPatient().getFullName())
+                .serviceType(app.getReason())
+                .diagnosis(app.getDiagnosis())
+                .prescription(app.getPrescription())
+                .appointmentDate(app.getAppointmentDate())
+                .time(app.getAppointmentTime())
+                .status(app.getStatus().name())
                 .build();
     }
 }

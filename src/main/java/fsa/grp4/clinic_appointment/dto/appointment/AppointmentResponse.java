@@ -31,5 +31,6 @@ public class AppointmentResponse {
     LocalTime appointmentTime;
     String reason;
     String diagnosis;
+    String prescription;
     AppointmentStatus status;
 }

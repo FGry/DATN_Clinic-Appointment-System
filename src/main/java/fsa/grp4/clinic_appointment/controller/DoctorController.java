@@ -1,8 +1,10 @@
 package fsa.grp4.clinic_appointment.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fsa.grp4.clinic_appointment.dto.appointment.DoctorAppointmentResponse;
@@ -54,8 +57,12 @@ public class DoctorController {
     }
 
     @GetMapping("/schedule/{doctorId}")
-    public ResponseEntity<List<DoctorAppointmentResponse>> getSchedule(@PathVariable int doctorId) {
-        return ResponseEntity.ok(dashboardService.getTodaySchedule(doctorId));
+    public ResponseEntity<List<DoctorAppointmentResponse>> getSchedule(
+            @PathVariable int doctorId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false, defaultValue = "false") boolean all
+    ) {
+        return ResponseEntity.ok(dashboardService.getSchedule(doctorId, date, all));
     }
 
     @GetMapping("/patients/{doctorId}")

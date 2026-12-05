@@ -69,6 +69,9 @@ public class Appointment extends BaseEntity {
     @Column(columnDefinition = "text")
     String diagnosis;
 
+    @Column(columnDefinition = "text")
+    String prescription;
+
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

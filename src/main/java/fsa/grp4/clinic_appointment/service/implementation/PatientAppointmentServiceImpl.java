@@ -3,10 +3,12 @@ package fsa.grp4.clinic_appointment.service.implementation;
 import fsa.grp4.clinic_appointment.dto.appointment.AppointmentRequest;
 import fsa.grp4.clinic_appointment.dto.appointment.AppointmentResponse;
 import fsa.grp4.clinic_appointment.dto.doctor.AdminDoctorResponse;
+import fsa.grp4.clinic_appointment.dto.doctor.DoctorScheduleResponse;
 import fsa.grp4.clinic_appointment.dto.specialty.SpecialtyResponse;
 import fsa.grp4.clinic_appointment.entity.Appointment;
 import fsa.grp4.clinic_appointment.entity.AppointmentStatus;
 import fsa.grp4.clinic_appointment.entity.Doctor;
+import fsa.grp4.clinic_appointment.entity.DoctorSchedule;
 import fsa.grp4.clinic_appointment.entity.User;
 import fsa.grp4.clinic_appointment.exception.ConflictException;
 import fsa.grp4.clinic_appointment.exception.NotFoundException;
@@ -22,6 +24,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -54,6 +58,8 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     @Override
     @Transactional
     public AppointmentResponse createMyAppointment(AppointmentRequest request) {
+        validateDoctorSchedule(request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime());
+
         if (appointmentRepository.existsActiveSlot(
                 request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime())) {
             throw new ConflictException("Khung giờ này đã được đặt. Vui lòng chọn thời gian khác.");
@@ -82,6 +88,7 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
         if (appointment.getStatus() == AppointmentStatus.CANCELLED || appointment.getStatus() == AppointmentStatus.COMPLETED) {
             throw new ConflictException("Lịch khám này không thể đặt lại.");
         }
+        validateDoctorSchedule(request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime());
         if (appointmentRepository.existsActiveSlotForAnotherAppointment(
                 appointmentId, request.getDoctorId(), request.getAppointmentDate(), request.getAppointmentTime())) {
             throw new ConflictException("Khung giờ này đã được đặt. Vui lòng chọn thời gian khác.");
@@ -122,6 +129,36 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
 
     @Override
     @Transactional(readOnly = true)
+    public List<DoctorScheduleResponse> getDoctorSchedules(int doctorId, LocalDate date) {
+        List<DoctorSchedule> schedules = date != null
+                ? doctorRepository.findScheduleByDoctorIdAndDate(doctorId, date).map(List::of).orElseGet(List::of)
+                : doctorRepository.findSchedulesByDoctorId(doctorId);
+
+        return schedules.stream()
+                .filter(schedule -> !Boolean.FALSE.equals(schedule.getIsActive()))
+                .map(schedule -> DoctorScheduleResponse.builder()
+                        .id(schedule.getId())
+                        .doctorId(schedule.getDoctor().getId())
+                        .doctorName(schedule.getDoctor().getUser().getFullName())
+                        .date(schedule.getDate())
+                        .startTime(schedule.getStartTime())
+                        .endTime(schedule.getEndTime())
+                        .build())
+                .toList();
+    }
+
+    private void validateDoctorSchedule(int doctorId, LocalDate date, LocalTime time) {
+        DoctorSchedule schedule = doctorRepository.findScheduleByDoctorIdAndDate(doctorId, date)
+                .filter(s -> !Boolean.FALSE.equals(s.getIsActive()))
+                .orElseThrow(() -> new ConflictException("Bác sĩ này hiện chưa có lịch khám cho ngày hôm nay"));
+
+        if (time.isBefore(schedule.getStartTime()) || !time.isBefore(schedule.getEndTime())) {
+            throw new ConflictException("Khung giờ đã chọn nằm ngoài lịch làm việc của bác sĩ.");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<SpecialtyResponse> getSpecialties() {
         return specialtyMapper.toResponses(specialtyRepository.getAll());
     }
@@ -155,6 +192,7 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
                 .appointmentTime(appointment.getAppointmentTime())
                 .reason(appointment.getReason())
                 .diagnosis(appointment.getDiagnosis())
+                .prescription(appointment.getPrescription())
                 .status(appointment.getStatus())
                 .build();
     }
