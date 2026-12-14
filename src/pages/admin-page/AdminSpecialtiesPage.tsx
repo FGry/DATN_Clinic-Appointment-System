@@ -53,7 +53,8 @@ export const AdminSpecialtiesPage: React.FC = () => {
       showToast('Xóa chuyên khoa thành công!', 'success');
     } catch (error) {
       console.error(error);
-      showToast('Xóa chuyên khoa thất bại!', 'error');
+      const errorMessage = error instanceof Error ? error.message : 'Xóa chuyên khoa thất bại!';
+      showToast(errorMessage && errorMessage !== 'Đã xảy ra lỗi' ? errorMessage : 'Xóa chuyên khoa thất bại!', 'error');
     } finally {
       setDeletingId(null);
     }

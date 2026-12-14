@@ -19,13 +19,14 @@ export const AiDoctorCard: React.FC<AiDoctorCardProps> = ({ doctor }) => {
     }
   };
 
-  const formatFee = (fee: number) => {
-    return fee > 0 ? fee.toLocaleString('vi-VN') + ' đ' : 'Liên hệ';
-  };
-
   const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    const date = new Date(`${dateStr}T00:00:00`);
+    return date.toLocaleDateString('vi-VN', {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
   };
 
   return (
@@ -51,12 +52,6 @@ export const AiDoctorCard: React.FC<AiDoctorCardProps> = ({ doctor }) => {
               <i className="bi bi-hospital me-1"></i>{doctor.specialtyName}
             </div>
           </div>
-          {/* Fee */}
-          <div className="flex-shrink-0 text-end">
-            <div className="badge" style={{ backgroundColor: 'rgba(0,106,106,0.1)', color: 'var(--st-secondary)', fontSize: '0.7rem' }}>
-              {formatFee(doctor.fee)}
-            </div>
-          </div>
         </div>
 
         {/* Experience */}
@@ -66,23 +61,56 @@ export const AiDoctorCard: React.FC<AiDoctorCardProps> = ({ doctor }) => {
           </div>
         )}
 
-        {/* Available Slots */}
-        {doctor.availableSlots && doctor.availableSlots.length > 0 && (
+        {/* Nearest Scheduled Working Date */}
+        <div className="mb-2">
+          {doctor.nearestWorkDate ? (
+            <div
+              className="px-2 py-1 rounded-2"
+              style={{ backgroundColor: 'rgba(0,106,106,0.06)', fontSize: '0.72rem', color: '#1e293b' }}
+            >
+              <div>
+                <i className="bi bi-calendar-event me-1" style={{ color: 'var(--st-secondary)' }}></i>
+                <strong>Ngày khám gần nhất:</strong> {formatDate(doctor.nearestWorkDate)}
+              </div>
+              {doctor.shiftStartTime && doctor.shiftEndTime && (
+                <div className="text-muted mt-1" style={{ fontSize: '0.68rem' }}>
+                  <i className="bi bi-clock me-1"></i>Ca làm việc: {doctor.shiftStartTime}–{doctor.shiftEndTime}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ fontSize: '0.72rem', color: '#6c757d' }}>
+              <i className="bi bi-calendar-x me-1"></i>Chưa có ca làm việc được lễ tân lên lịch
+            </div>
+          )}
+        </div>
+
+        {/* Available Slots in Nearest Working Date */}
+        {doctor.nearestWorkDate && doctor.availableSlots && doctor.availableSlots.length > 0 && (
           <div className="mb-2">
             <div style={{ fontSize: '0.7rem', color: '#6c757d', marginBottom: '4px' }}>
-              <i className="bi bi-calendar3 me-1"></i>Lịch trống gần nhất:
+              <i className="bi bi-calendar3 me-1"></i>Lịch trống trong ngày ({doctor.availableSlots.length} khung giờ):
             </div>
-            <div className="d-flex flex-wrap gap-1">
+            <div
+              className="d-flex flex-wrap gap-1"
+              style={{ maxHeight: '88px', overflowY: 'auto' }}
+            >
               {doctor.availableSlots.map((slot, idx) => (
                 <span
                   key={idx}
                   className="badge"
                   style={{ backgroundColor: 'rgba(0,106,106,0.08)', color: 'var(--st-secondary)', fontSize: '0.65rem', fontWeight: 500 }}
                 >
-                  {formatDate(slot.date)} {slot.startTime}–{slot.endTime}
+                  {slot.startTime}–{slot.endTime}
                 </span>
               ))}
             </div>
+          </div>
+        )}
+
+        {doctor.nearestWorkDate && (!doctor.availableSlots || doctor.availableSlots.length === 0) && (
+          <div className="mb-2" style={{ fontSize: '0.7rem', color: '#b45309' }}>
+            <i className="bi bi-exclamation-circle me-1"></i>Các khung giờ trong ngày này hiện đã kín lịch.
           </div>
         )}
 

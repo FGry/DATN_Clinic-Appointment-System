@@ -18,10 +18,11 @@ interface DisplayMessage {
 const CHAT_HISTORY_KEY = 'chatHistory';
 
 const QUICK_PROMPTS = [
-  { label: '🤕 Đau đầu, chóng mặt',       value: 'Tôi bị đau đầu và chóng mặt thường xuyên' },
-  { label: '👶 Con tôi bị sốt',            value: 'Con tôi 3 tuổi bị sốt cao và ho nhiều' },
-  { label: '🌸 Rối loạn kinh nguyệt',      value: 'Tôi bị rối loạn kinh nguyệt và đau bụng dưới' },
-  { label: '👃 Viêm xoang, ngạt mũi',      value: 'Tôi bị viêm xoang, ngạt mũi và đau đầu' },
+  { label: '🤕 Đau đầu, chóng mặt',          value: 'Tôi bị đau đầu và chóng mặt thường xuyên' },
+  { label: '👶 Con tôi bị sốt',               value: 'Con tôi 3 tuổi bị sốt cao và ho nhiều' },
+  { label: '🌸 Rối loạn kinh nguyệt',         value: 'Tôi bị rối loạn kinh nguyệt và đau bụng dưới' },
+  { label: '👃 Viêm xoang, ngạt mũi',         value: 'Tôi bị viêm xoang, ngạt mũi và đau đầu' },
+  { label: '👨‍⚕️ Gợi ý bác sĩ & lịch trống', value: 'Gợi ý bác sĩ và lịch khám trống gần nhất' },
 ];
 
 const WELCOME_MESSAGE: DisplayMessage = {
@@ -96,19 +97,22 @@ export const ChatWidget: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // 2. Gọi API rule-based (không cần Gemini)
+      // 2. Gọi API tư vấn triệu chứng & gợi ý bác sĩ
       const result: ChatTriageResponse = await aiTriageApi.triage({
         userMessage: messageText.trim(),
         conversationHistory,
       });
 
       // 3. Thêm bot response
+      const hasRecommendation = Boolean(
+        result.specialty || (result.suggestedDoctors && result.suggestedDoctors.length > 0),
+      );
       const botMsg: DisplayMessage = {
         id: generateId(),
         role: 'bot',
         content: result.replyText || '',
         triageResult: result,
-        disclaimer: result.specialty ? 'Đây chỉ là gợi ý ban đầu, không thay thế chẩn đoán của bác sĩ.' : undefined,
+        disclaimer: hasRecommendation ? 'Đây chỉ là gợi ý ban đầu, không thay thế chẩn đoán của bác sĩ.' : undefined,
         timestamp: new Date(),
       };
       setMessages(prev => [...prev, botMsg]);

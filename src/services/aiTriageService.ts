@@ -21,6 +21,9 @@ export interface AiDoctorCard {
   experience: string;
   avaUrl: string;
   fee: number;
+  nearestWorkDate?: string | null;   // "yyyy-MM-dd"
+  shiftStartTime?: string | null;    // "HH:mm"
+  shiftEndTime?: string | null;      // "HH:mm"
   availableSlots: AvailableSlot[];
 }
 
