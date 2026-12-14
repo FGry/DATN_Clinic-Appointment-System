@@ -12,7 +12,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 /**
- * Thông tin bác sĩ được gợi ý kèm lịch làm việc gần nhất.
+ * Thông tin bác sĩ được gợi ý kèm ngày khám gần nhất và các lịch trống trong ngày đó.
  */
 @Data
 @Builder
@@ -28,7 +28,19 @@ public class DoctorCardDto {
     private String avaUrl;
     private BigDecimal fee;
 
-    /** Các lịch làm việc gần nhất còn trống */
+    /** Ngày khám gần nhất bác sĩ có ca làm việc (do lễ tân lên lịch) */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate nearestWorkDate;
+
+    /** Giờ bắt đầu ca làm việc trong ngày khám gần nhất */
+    @JsonFormat(pattern = "HH:mm")
+    private LocalTime shiftStartTime;
+
+    /** Giờ kết thúc ca làm việc trong ngày khám gần nhất */
+    @JsonFormat(pattern = "HH:mm")
+    private LocalTime shiftEndTime;
+
+    /** Các khung giờ còn trống trong ngày khám gần nhất */
     private List<AvailableSlot> availableSlots;
 
     @Data

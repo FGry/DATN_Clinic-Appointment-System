@@ -33,4 +33,6 @@ public interface IDoctorRepository extends JpaRepository<Doctor, Integer> {
 
     @Query("SELECT d FROM Doctor d WHERE d.user.username = :username")
     Optional<Doctor> findByUserUsername(@Param("username") String username);
+
+    boolean existsBySpecialtyId(int specialtyId);
 }

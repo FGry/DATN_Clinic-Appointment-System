@@ -115,6 +115,9 @@ public class AdminServiceImpl implements IAdminService {
         if (optionalSpecialty.isEmpty()) {
             throw new NotFoundException("Không tìm thấy chuyên khoa với id: " + id);
         }
+        if (iDoctorRepository.existsBySpecialtyId(id)) {
+            throw new ConflictException("Hiện chuyên khoa vẫn đang có bác sĩ phụ trách");
+        }
         specialtyDAO.deleteById(id);
     }
 
