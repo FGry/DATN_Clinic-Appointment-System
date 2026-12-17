@@ -148,12 +148,23 @@ public class PatientAppointmentServiceImpl implements IPatientAppointmentService
     }
 
     private void validateDoctorSchedule(int doctorId, LocalDate date, LocalTime time) {
+        validateNotPastDateTime(date, time, LocalDate.now(), LocalTime.now());
+
         DoctorSchedule schedule = doctorRepository.findScheduleByDoctorIdAndDate(doctorId, date)
                 .filter(s -> !Boolean.FALSE.equals(s.getIsActive()))
                 .orElseThrow(() -> new ConflictException("Bác sĩ này hiện chưa có lịch khám cho ngày hôm nay"));
 
         if (time.isBefore(schedule.getStartTime()) || !time.isBefore(schedule.getEndTime())) {
             throw new ConflictException("Khung giờ đã chọn nằm ngoài lịch làm việc của bác sĩ.");
+        }
+    }
+
+    void validateNotPastDateTime(LocalDate date, LocalTime time, LocalDate today, LocalTime now) {
+        if (date.isBefore(today)) {
+            throw new ConflictException("Không thể đặt lịch khám cho ngày trong quá khứ.");
+        }
+        if (date.equals(today) && !time.isAfter(now)) {
+            throw new ConflictException("Khung giờ này đã qua. Vui lòng chọn khung giờ khác.");
         }
     }
 
