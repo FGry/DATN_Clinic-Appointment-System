@@ -32,6 +32,29 @@ const formatDateTime = (appointment: PatientAppointment) => {
 
 const getTodayDateValue = () => getLocalDateString();
 
+const isPastSlot = (appointmentDate: string, slot: string, now: Date = new Date()): boolean => {
+  if (!appointmentDate || !slot) {
+    return false;
+  }
+
+  const today = getLocalDateString(now);
+  if (appointmentDate < today) {
+    return true;
+  }
+  if (appointmentDate > today) {
+    return false;
+  }
+
+  const [hour, minute] = slot.split(':').map(Number);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) {
+    return false;
+  }
+
+  const slotMinutes = hour * 60 + minute;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  return slotMinutes <= nowMinutes;
+};
+
 const buildSlotsFromSchedules = (schedules: Array<{ startTime: string; endTime: string }>) => {
   const slotSet = new Set<string>();
 
@@ -268,6 +291,14 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
 
   const selectedDoctor = doctors.find((doctor) => doctor.id === payload.doctorId);
   const bookedSlotSet = useMemo(() => new Set(bookedSlots), [bookedSlots]);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (doctors.length === 0) {
@@ -330,7 +361,14 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
         setAvailableSlots(nextSlots);
         setBookedSlots(nextBookedSlots);
 
-        if (payload.appointmentTime && (!nextSlots.includes(payload.appointmentTime) || nextBookedSlots.includes(payload.appointmentTime))) {
+        if (
+          payload.appointmentTime &&
+          (
+            !nextSlots.includes(payload.appointmentTime) ||
+            nextBookedSlots.includes(payload.appointmentTime) ||
+            isPastSlot(payload.appointmentDate, payload.appointmentTime)
+          )
+        ) {
           setPayload((current) => ({ ...current, appointmentTime: '' }));
         }
       } catch (err) {
@@ -383,6 +421,12 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
     if (bookedSlotSet.has(payload.appointmentTime)) {
       setSaving(false);
       setError('Khung giờ này đã có người đặt. Vui lòng chọn khung giờ khác.');
+      return;
+    }
+
+    if (isPastSlot(payload.appointmentDate, payload.appointmentTime, new Date())) {
+      setSaving(false);
+      setError('Khung giờ này đã qua. Vui lòng chọn khung giờ khác.');
       return;
     }
 
@@ -445,7 +489,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
                     <div className="d-flex flex-wrap gap-2">
                       {availableSlots.map((slot) => {
                         const isBooked = bookedSlotSet.has(slot);
-                        const isSelected = payload.appointmentTime === slot;
+                        const isPast = isPastSlot(payload.appointmentDate, slot, now);
+                        const isDisabled = isBooked || isPast;
+                        const isSelected = payload.appointmentTime === slot && !isDisabled;
 
                         return (
                           <button
@@ -454,16 +500,31 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
                             className={`btn btn-sm rounded-3 fw-bold px-3 py-2 ${isSelected ? 'text-white' : 'btn-outline-secondary'}`}
                             style={{
                               backgroundColor: isSelected ? '#001835' : undefined,
-                              opacity: isBooked ? 0.35 : 1,
-                              textDecoration: isBooked ? 'line-through' : 'none',
+                              opacity: isDisabled ? 0.35 : 1,
+                              textDecoration: isDisabled ? 'line-through' : 'none',
+                              cursor: isDisabled ? 'not-allowed' : 'pointer',
                             }}
-                            disabled={isBooked}
+                            disabled={isDisabled}
+                            title={
+                              isBooked
+                                ? 'Khung giờ đã có người đặt'
+                                : isPast
+                                  ? 'Khung giờ này đã qua'
+                                  : undefined
+                            }
                             onClick={() => setPayload((current) => ({ ...current, appointmentTime: slot }))}
                           >
                             {slot}
                           </button>
                         );
                       })}
+                    </div>
+                  )}
+                  {!scheduleLoading && !scheduleError && availableSlots.length > 0 && (
+                    <div className="form-text mt-2">
+                      {availableSlots.every((slot) => bookedSlotSet.has(slot) || isPastSlot(payload.appointmentDate, slot, now))
+                        ? 'Tất cả khung giờ trong ngày này đã quá giờ hoặc đã được đặt. Vui lòng chọn ngày khác.'
+                        : 'Các khung giờ gạch ngang là lịch đã có người đặt hoặc đã quá giờ.'}
                     </div>
                   )}
                 </div>
@@ -479,7 +540,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ doctors, preferredDoctorId,
             </div>
             <div className="modal-footer bg-light py-3 px-4 border-top-0">
               <button type="button" className="btn btn-link text-muted fw-bold text-decoration-none px-4" onClick={onClose}>Hủy</button>
-              <button type="submit" className="btn text-white fw-bold px-4 rounded-3 shadow-sm" style={{ backgroundColor: '#001835' }} disabled={saving || doctors.length === 0 || !payload.doctorId || !payload.appointmentDate || !payload.appointmentTime || !availableSlots.includes(payload.appointmentTime) || bookedSlotSet.has(payload.appointmentTime) || scheduleLoading}>
+              <button type="submit" className="btn text-white fw-bold px-4 rounded-3 shadow-sm" style={{ backgroundColor: '#001835' }} disabled={saving || doctors.length === 0 || !payload.doctorId || !payload.appointmentDate || !payload.appointmentTime || !availableSlots.includes(payload.appointmentTime) || bookedSlotSet.has(payload.appointmentTime) || isPastSlot(payload.appointmentDate, payload.appointmentTime, now) || scheduleLoading}>
                 {saving ? 'Đang đặt lịch...' : 'Xác nhận đặt lịch'} <i className="bi bi-arrow-right ms-2"></i>
               </button>
             </div>

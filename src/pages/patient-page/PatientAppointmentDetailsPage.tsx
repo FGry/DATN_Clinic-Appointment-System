@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PatientLayout } from '../../components/layout/PatientLayout';
+import { getLocalDateString } from '../../utils/dateUtils';
 import {
   type AppointmentPayload,
   type PatientAppointment,
@@ -218,6 +219,7 @@ type RescheduleModalProps = {
 };
 
 const RescheduleModal: React.FC<RescheduleModalProps> = ({ appointment, doctors, onClose, onSaved }) => {
+  const today = getLocalDateString();
   const [payload, setPayload] = useState<AppointmentPayload>({
     doctorId: appointment.doctorId,
     appointmentDate: appointment.appointmentDate,
@@ -231,6 +233,22 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ appointment, doctors,
     event.preventDefault();
     setSaving(true);
     setError('');
+
+    const now = new Date();
+    const currentDate = getLocalDateString(now);
+    const [hour, minute] = payload.appointmentTime.split(':').map(Number);
+    const slotMinutes = hour * 60 + minute;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    if (
+      payload.appointmentDate < currentDate ||
+      (payload.appointmentDate === currentDate && !Number.isNaN(slotMinutes) && slotMinutes <= nowMinutes)
+    ) {
+      setSaving(false);
+      setError('Không thể đặt lại lịch cho thời gian đã qua.');
+      return;
+    }
+
     try {
       const updated = await patientAppointmentApi.rescheduleAppointment(appointment.id, payload);
       onSaved(updated);
@@ -262,7 +280,7 @@ const RescheduleModal: React.FC<RescheduleModalProps> = ({ appointment, doctors,
                 </div>
                 <div className="col-md-6">
                   <label className="form-label fw-bold text-muted small">Ngày</label>
-                  <input className="form-control" type="date" required value={payload.appointmentDate} onChange={(event) => setPayload((current) => ({ ...current, appointmentDate: event.target.value }))} />
+                  <input className="form-control" type="date" min={today} required value={payload.appointmentDate} onChange={(event) => setPayload((current) => ({ ...current, appointmentDate: event.target.value }))} />
                 </div>
                 <div className="col-md-6">
                   <label className="form-label fw-bold text-muted small">Giờ</label>
